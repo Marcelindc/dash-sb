@@ -32,6 +32,7 @@ import './dashboard-refinado.css';
 const CelebracaoMeta = React.lazy(() => import('./celebracao/CelebracaoMeta'));
 // Avisos da Campanha Incentivo 2026 (indicador atingido, quase lá, caiu): também só baixa quando houver.
 const AvisosCampanha2026 = React.lazy(() => import('./campanha/AvisosCampanha2026'));
+const CampanhaEmBreve = React.lazy(() => import('./campanha/CampanhaEmBreve'));
 // Vídeo-anúncio do canal VD (1x por dia) e o resultado dele no Painel ADM: só baixam quando usados.
 const AnuncioVideoVD = React.lazy(() => import('./anuncio/AnuncioVideoVD'));
 const ComunicadoTela = React.lazy(() => import('./anuncio/ComunicadoTela'));
@@ -5882,7 +5883,7 @@ export default function App() {
       return;
     }
 
-    if (telaAtual === 'CampanhaIncentivo2026' && !podeAcessarCampanhaIncentivo2026 && acessoCampanha2026.carregado) {
+    if (telaAtual === 'CampanhaIncentivo2026' && !podeAcessarCampanhaIncentivo2026 && !campanhaEmBreve2026 && acessoCampanha2026.carregado) {
       setCanalAtual('VD');
       setTelaAtual('Dashboard');
       gravarStorageUsuario(TELA_ATUAL_STORAGE_KEY, 'Dashboard');
@@ -5900,7 +5901,7 @@ export default function App() {
       'Tutoriais',
       'Solicitações',
       'Perfil',
-      ...(podeAcessarCampanhaIncentivo2026 ? ['CampanhaIncentivo2026'] : []),
+      ...((podeAcessarCampanhaIncentivo2026 || campanhaEmBreve2026) ? ['CampanhaIncentivo2026'] : []),
     ].includes(telaAtual)) {
       setCanalAtual('VD');
       setMenuLojaExpandido(false);
@@ -5928,11 +5929,18 @@ export default function App() {
   useEffect(() => {
     if (!usuarioLogado?.id && !usuarioLogado?.email) return undefined;
     let ativo = true;
+    // recebidoEm: hora deste aparelho quando a resposta chegou (o contador da reabertura usa a hora do servidor).
     axios.get(`${API_URL}/campanha-incentivo-2026/acesso`, { params: { _t: Date.now() } })
-      .then((r) => { if (ativo) setAcessoCampanha2026({ carregado: true, dados: r.data || null }); })
+      .then((r) => { if (ativo) setAcessoCampanha2026({ carregado: true, dados: r.data || null, recebidoEm: Date.now() }); })
       .catch(() => { if (ativo) setAcessoCampanha2026({ carregado: true, dados: null }); });
     return () => { ativo = false; };
   }, [usuarioLogado?.id, usuarioLogado?.email]);
+
+  // 01/12/2026: pede o acesso de novo (fim do contador da reabertura e botão Atualizar).
+  // Se a chamada falhar, mantém o que já havia (não some a tela do contador).
+  const recarregarAcessoCampanha2026 = () => axios.get(`${API_URL}/campanha-incentivo-2026/acesso`, { params: { _t: Date.now() } })
+    .then((r) => setAcessoCampanha2026({ carregado: true, dados: r.data || null, recebidoEm: Date.now() }))
+    .catch(() => undefined);
 
   useEffect(() => {
     if (!usuarioLogado) return;
@@ -6254,6 +6262,15 @@ export default function App() {
   // Consultor da campanha (ER, LOJA...): entra no DASH só para ver a Campanha Incentivo 2026.
   const modoCampanha = perfilUsuarioAtual === 'campanha';
   const podeAcessarCampanhaIncentivo2026 = donoCampanhaIncentivo2026 || Boolean(acessoCampanha2026.dados?.pode_ver);
+  // 01/12/2026: campanha fechada com reabertura marcada → quem vai vê-la ao abrir vê o contador (CampanhaEmBreve).
+  const campanhaEmBreve2026 = !podeAcessarCampanhaIncentivo2026 && Boolean(acessoCampanha2026.dados?.reabre_em);
+  const reaberturaCampanha2026 = (() => {
+    const iso = acessoCampanha2026.dados?.reabre_em || acessoCampanha2026.dados?.liberacao?.reabre_em;
+    const data = iso ? new Date(iso) : null;
+    return data && !Number.isNaN(data.getTime())
+      ? data.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })
+      : '';
+  })();
   const campanhaIncentivo2026Liberada = Boolean(acessoCampanha2026.dados?.liberada);
   const modoConsultorVD = perfilUsuarioAtual === 'consultor';
   const modoGerenteVD = perfilUsuarioAtual !== 'admin'
@@ -6436,7 +6453,7 @@ export default function App() {
       }
     }
     if (modoCampanha) return tela === 'CampanhaIncentivo2026' || tela === 'Perfil';
-    if (tela === 'CampanhaIncentivo2026') return podeAcessarCampanhaIncentivo2026;
+    if (tela === 'CampanhaIncentivo2026') return podeAcessarCampanhaIncentivo2026 || campanhaEmBreve2026;
     if (tela === 'Solicitações') return true;
     if (usuarioLogado.perfil === 'admin') return true;
     if (tela === 'AcompanhamentoVD') {
@@ -10805,11 +10822,24 @@ const carregarRevendedores = async (_filtros = filtrosAtivos, _forcarAtualizacao
     }
   };
 
+  // 01/12/2026: o acesso abriu com a tela da campanha aberta (fim do contador da reabertura, ou o acesso
+  // chegou depois da tela): carrega os dados sem esperar o Atualizar.
+  const podeAcessarCampanhaAntesRef = useRef(podeAcessarCampanhaIncentivo2026);
+  useEffect(() => {
+    const antes = podeAcessarCampanhaAntesRef.current;
+    podeAcessarCampanhaAntesRef.current = podeAcessarCampanhaIncentivo2026;
+    if (!antes && podeAcessarCampanhaIncentivo2026 && telaAtual === 'CampanhaIncentivo2026' && !campanhaIncentivo2026?.dados) {
+      carregarCampanhaIncentivo2026(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [podeAcessarCampanhaIncentivo2026]);
+
   const carregarTelaAtual = async (filtros = filtrosAtivos, forcarAtualizacao = false) => {
     if (!usuarioLogado) return;
     if (modoCampanha && telaAtual !== 'CampanhaIncentivo2026') return;
 
     if (telaAtual === 'CampanhaIncentivo2026') {
+      if (!podeAcessarCampanhaIncentivo2026) return recarregarAcessoCampanha2026();
       if (forcarAtualizacao) setCampanhaRefreshToken((valor) => valor + 1);
       return carregarCampanhaIncentivo2026(forcarAtualizacao);
     }
@@ -22287,6 +22317,18 @@ const enviarArquivo = async (tipo) => {
 
   const renderTelaCampanhaIncentivo2026 = () => {
     if (!podeAcessarCampanhaIncentivo2026) {
+      if (campanhaEmBreve2026) {
+        return (
+          <React.Suspense fallback={null}>
+            <CampanhaEmBreve
+              reabreEm={acessoCampanha2026.dados?.reabre_em}
+              agoraServidor={acessoCampanha2026.dados?.agora}
+              recebidoEm={acessoCampanha2026.recebidoEm}
+              aoTerminar={recarregarAcessoCampanha2026}
+            />
+          </React.Suspense>
+        );
+      }
       if (!modoCampanha) return null;
       return (
         <div className="max-w-xl mx-auto mt-10 rounded-[24px] bg-white border border-gray-100 shadow-sm p-8 text-center">
@@ -22382,7 +22424,7 @@ const enviarArquivo = async (tipo) => {
               className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-colors disabled:opacity-60 ${campanhaIncentivo2026Liberada ? 'bg-green-50 border-green-200 text-green-700 hover:bg-green-100' : 'bg-white border-[#ecdde0] text-[#8a3445] hover:bg-[#fbf5f6]'}`}
             >
               {liberandoCampanha2026 ? <Loader2 size={14} className="animate-spin" /> : campanhaIncentivo2026Liberada ? <Unlock size={14} /> : <LockKeyhole size={14} />}
-              {campanhaIncentivo2026Liberada ? 'Liberada para a equipe' : 'Privada • liberar para a equipe'}
+              {campanhaIncentivo2026Liberada ? 'Liberada para a equipe' : (reaberturaCampanha2026 ? `Privada • reabre sozinha às ${reaberturaCampanha2026}` : 'Privada • liberar para a equipe')}
             </button>
           )}
         </nav>
@@ -22843,7 +22885,7 @@ const enviarArquivo = async (tipo) => {
               </div>
             )}
 
-            {(podeAcessarCampanhaIncentivo2026 || modoCampanha) && (
+            {(podeAcessarCampanhaIncentivo2026 || modoCampanha || campanhaEmBreve2026) && (
               <button
                 type="button"
                 onClick={() => {
@@ -22861,7 +22903,7 @@ const enviarArquivo = async (tipo) => {
                     <span className="font-black text-sm truncate">Campanha Incentivo 2026</span>
                     {donoCampanhaIncentivo2026 && !campanhaIncentivo2026Liberada && <span className={`text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${telaAtual === 'CampanhaIncentivo2026' ? 'bg-white/15 text-white' : 'bg-[#7c1f31]/10 text-[#7c1f31]'}`}>Privada</span>}
                   </div>
-                  <p className={`text-[10px] font-semibold mt-0.5 ${telaAtual === 'CampanhaIncentivo2026' ? 'text-white/80' : 'text-[#789093]'}`}>{donoCampanhaIncentivo2026 && !campanhaIncentivo2026Liberada ? 'Prévia interna • VD + LOJA' : 'Viagem 106 • Bônus 109 • VD + LOJA'}</p>
+                  <p className={`text-[10px] font-semibold mt-0.5 ${telaAtual === 'CampanhaIncentivo2026' ? 'text-white/80' : 'text-[#789093]'}`}>{donoCampanhaIncentivo2026 && !campanhaIncentivo2026Liberada ? 'Prévia interna • VD + LOJA' : (campanhaEmBreve2026 && reaberturaCampanha2026 ? `Em ajuste • volta às ${reaberturaCampanha2026}` : 'Viagem 106 • Bônus 109 • VD + LOJA')}</p>
                 </div>
                 <ChevronRight size={17} className="shrink-0" />
               </button>
