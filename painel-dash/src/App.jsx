@@ -22903,7 +22903,7 @@ const enviarArquivo = async (tipo) => {
                     <span className="font-black text-sm truncate">Campanha Incentivo 2026</span>
                     {donoCampanhaIncentivo2026 && !campanhaIncentivo2026Liberada && <span className={`text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${telaAtual === 'CampanhaIncentivo2026' ? 'bg-white/15 text-white' : 'bg-[#7c1f31]/10 text-[#7c1f31]'}`}>Privada</span>}
                   </div>
-                  <p className={`text-[10px] font-semibold mt-0.5 ${telaAtual === 'CampanhaIncentivo2026' ? 'text-white/80' : 'text-[#789093]'}`}>{donoCampanhaIncentivo2026 && !campanhaIncentivo2026Liberada ? 'Prévia interna • VD + LOJA' : (campanhaEmBreve2026 && reaberturaCampanha2026 ? `Em ajuste • volta às ${reaberturaCampanha2026}` : 'Viagem 106 • Bônus 109 • VD + LOJA')}</p>
+                  <p className={`text-[10px] font-semibold mt-0.5 ${telaAtual === 'CampanhaIncentivo2026' ? 'text-white/80' : 'text-[#789093]'}`}>{donoCampanhaIncentivo2026 && !campanhaIncentivo2026Liberada ? 'Prévia interna • VD + LOJA' : (campanhaEmBreve2026 && reaberturaCampanha2026 ? `Em ajuste • volta às ${reaberturaCampanha2026}` : 'Viagem 105 • Bônus 109 • VD + LOJA')}</p>
                 </div>
                 <ChevronRight size={17} className="shrink-0" />
               </button>

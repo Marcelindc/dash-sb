@@ -161,7 +161,7 @@ function Placar({ pessoa, sequencia, selosConquistados, selosEmJogo }) {
   const itens = [
     { icone: Flame, cor: '#f97316', valor: sequencia, rotulo: sequencia === 1 ? 'ciclo batido' : 'ciclos batidos' },
     { icone: Medal, cor: '#d4a017', valor: selosConquistados, rotulo: selosEmJogo ? `selos • ${selosEmJogo} em jogo` : 'selos' },
-    { icone: Plane, cor: '#0f9aa1', valor: viagem, rotulo: 'viagem 106' },
+    { icone: Plane, cor: '#0f9aa1', valor: viagem, rotulo: 'viagem 105' },
     { icone: Gem, cor: '#a855f7', valor: `${Math.floor(Number(sup.percentual || 0))}%`, rotulo: 'rumo aos 120%' },
   ];
   return (

@@ -5,7 +5,7 @@ import { FONTE } from '../celebracao/efeitos';
 import { COR_LOJA, COR_VD, dataCurtaBR, emMilhoes, emPercentual, limitar, montarPainel, rotuloCicloRG } from './resultadoGeralCalculo';
 
 // Resultado Geral da Campanha Incentivo 2026, gamificado (pedido de 07/10/2026): a "corrida" do CP inteiro
-// (VD + LOJA) até os R$ 106 Mi (viagem) e R$ 109 Mi (bônus), as duas missões coletivas, as fases C14 → C17
+// (VD + LOJA) até os R$ 105 Mi (viagem) e R$ 109 Mi (bônus), as duas missões coletivas, as fases C14 → C17
 // e o time VD x time LOJA. As contas são as mesmas da tela anterior (resultadoGeralCalculo.js).
 
 const ESTILO = `
@@ -20,7 +20,7 @@ const ESTILO = `
   @media (prefers-reduced-motion: reduce) { .rg-jogo .rg-surgir, .rg-jogo .rg-foguete, .rg-jogo .rg-pulso { animation: none; } }
 `;
 
-/** A pista do CP: 0 → 106 (viagem) → 109 (bônus), com o foguete onde estamos e a projeção tracejada. */
+/** A pista do CP: 0 → 105 (viagem) → 109 (bônus), com o foguete onde estamos e a projeção tracejada. */
 function Pista({ total, projecao, meta106, meta109 }) {
   // A pista começa no zero e a Viagem (106) fica a 80% da largura, na proporção real (ex.: 77 Mi = 73% do caminho até
   // a bandeira). O trecho curto 106 → 109 (bônus) vem logo depois, um pouco esticado para os marcos não se encostarem.
@@ -202,7 +202,7 @@ function Duelo({ campanha, ano }) {
   return (
     <section className="rg-surgir rounded-[26px] border-2 border-slate-100 bg-white p-4 sm:p-5">
       <h3 className="text-lg sm:text-xl font-extrabold text-slate-800 inline-flex items-center gap-2"><Flame size={20} className="text-orange-500" /> Time VD x Time LOJA</h3>
-      <p className="mt-0.5 text-[12px] font-semibold text-slate-400">Os dois times juntos rumo aos 106. Quanto cada um já colocou na campanha (C14 em diante).</p>
+      <p className="mt-0.5 text-[12px] font-semibold text-slate-400">Os dois times juntos rumo aos 105. Quanto cada um já colocou na campanha (C14 em diante).</p>
       <div className="mt-4 flex items-start gap-3">
         {lado('Venda Direta', Users, campanha.vd, ano.vd, COR_VD, pVd, false)}
         <span className="mt-6 shrink-0 w-11 h-11 rounded-full bg-slate-800 text-white text-[13px] font-extrabold flex items-center justify-center shadow-[0_4px_0_#0f172a55]">VS</span>
@@ -231,7 +231,7 @@ function DicaBarras({ active, payload, label }) {
 }
 
 export default function ResultadoGeralJogo2026({ ciclosAno = [], calendario = [], metas = {}, carregando = false, aoLancar = null }) {
-  const meta106 = Number(metas?.meta_principal || 106000000);
+  const meta106 = Number(metas?.meta_principal || 105000000);
   const meta109 = Number(metas?.meta_superacao || 109000000);
   const p = useMemo(() => montarPainel(ciclosAno, calendario, meta106, meta109), [ciclosAno, calendario, meta106, meta109]);
 
@@ -253,7 +253,7 @@ export default function ResultadoGeralJogo2026({ ciclosAno = [], calendario = []
         <div className="relative flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/70">Missão coletiva • VD + LOJA</p>
-            <h2 className="mt-1.5 text-[24px] sm:text-[34px] font-extrabold leading-[1.05] tracking-[-0.02em]">A corrida do CP rumo aos R$ 106 Mi</h2>
+            <h2 className="mt-1.5 text-[24px] sm:text-[34px] font-extrabold leading-[1.05] tracking-[-0.02em]">A corrida do CP rumo aos R$ 105 Mi</h2>
             <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-white/85 font-bold">
               <span className="text-[30px] sm:text-[40px] font-extrabold tabular-nums text-white">{emMilhoes(p.total)}</span>
               <span className="text-[13px]">{emPercentual(pct106)} da meta da viagem</span>

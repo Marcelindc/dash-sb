@@ -8,7 +8,7 @@ import ChuvaDeCedulas from './ChuvaDeCedulas';
 const PASTA = '/campanha-incentivo-2026/web';
 
 const SLIDES_LENCOIS = [
-  { src: `${PASTA}/mascotes-lencois.webp`, titulo: 'Santo Amaro te espera', legenda: 'A Expedição 106 leva quem bater a meta para os Lençóis Maranhenses.' },
+  { src: `${PASTA}/mascotes-lencois.webp`, titulo: 'Santo Amaro te espera', legenda: 'A Expedição 105 leva quem bater a meta para os Lençóis Maranhenses.' },
   { src: `${PASTA}/lencois-01.webp`, titulo: 'Lagoas entre as dunas', legenda: 'Os Lençóis Maranhenses vistos do alto.' },
   { src: `${PASTA}/lencois-02.webp`, titulo: 'Dunas brancas, água cristalina', legenda: 'Um cenário que só existe no Maranhão.' },
   { src: `${PASTA}/lencois-03.webp`, titulo: 'Um mar de dunas', legenda: 'Paisagem a perder de vista em Santo Amaro.' },
@@ -200,7 +200,7 @@ export default function VisaoGeralCampanha2026({ realizado = {}, metas = {}, atu
   const total = Number(realizado?.total || 0);
   const vd = Number(realizado?.vd || 0);
   const loja = Number(realizado?.loja || 0);
-  const meta106 = Number(metas?.meta_principal || 106000000);
+  const meta106 = Number(metas?.meta_principal || 105000000);
   const meta109 = Number(metas?.meta_superacao || 109000000);
   const partVD = total > 0 ? (vd / total) * 100 : 0;
   const partLoja = total > 0 ? (loja / total) * 100 : 0;
@@ -247,7 +247,7 @@ export default function VisaoGeralCampanha2026({ realizado = {}, metas = {}, atu
               Campanha<br /><span className="sm:whitespace-nowrap">Incentivo 2026</span>
             </h1>
             <p className="mt-4 text-sm sm:text-base text-white/75 font-medium max-w-md mx-auto xl:mx-0">
-              Venda Direta + Loja juntas rumo aos <strong className="text-white">R$ 106</strong> e <strong className="text-white">R$ 109 milhões</strong>.
+              Venda Direta + Loja juntas rumo aos <strong className="text-white">R$ 105</strong> e <strong className="text-white">R$ 109 milhões</strong>.
             </p>
           </div>
 
@@ -300,20 +300,20 @@ export default function VisaoGeralCampanha2026({ realizado = {}, metas = {}, atu
         </div>
       </section>
 
-      {/* Ação 1: Expedição 106 */}
+      {/* Ação 1: Expedição 105 */}
       <section className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-5 sm:gap-6 items-stretch">
         <SliderLencois slides={SLIDES_LENCOIS} />
         <article className="rounded-[28px] bg-[#f8f7f2] border border-[#ebe8de] p-6 sm:p-9 xl:p-10 flex flex-col justify-center">
-          <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.06em] text-[#048187]">Ação 1 • Expedição 106</p>
+          <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.06em] text-[#048187]">Ação 1 • Expedição 105</p>
           <h2 className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-bold tracking-tight text-[#7c1f31] leading-tight">Viagem para Santo Amaro</h2>
           <p className="mt-4 sm:mt-5 text-base sm:text-lg text-gray-600 leading-relaxed">
-            Os consultores elegíveis precisam bater as metas completas de <strong className="text-gray-800">receita + indicadores</strong> nos ciclos <strong className="text-gray-800">14, 15, 16 e 17</strong>. A ação é habilitada quando o CP alcançar <strong className="text-[#048187]">R$ 106 milhões</strong>.
+            Os consultores elegíveis precisam bater as metas completas de <strong className="text-gray-800">receita + indicadores</strong> nos ciclos <strong className="text-gray-800">14, 15, 16 e 17</strong>. A ação é habilitada quando o CP alcançar <strong className="text-[#048187]">R$ 105 milhões</strong>.
           </p>
           <div className="mt-6 flex flex-wrap gap-2.5">
             <Selo destaque>Receita + indicadores</Selo>
-            <Selo>Meta corporativa 106 MM</Selo>
+            <Selo>Meta corporativa 105 MM</Selo>
           </div>
-          <AndamentoMeta realizado={total} meta={meta106} cor="#048187" rotulo="Andamento do CP até 106 MM" />
+          <AndamentoMeta realizado={total} meta={meta106} cor="#048187" rotulo="Andamento do CP até 105 MM" />
         </article>
       </section>
 

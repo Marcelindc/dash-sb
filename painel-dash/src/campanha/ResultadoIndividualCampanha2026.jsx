@@ -392,7 +392,7 @@ function EditorRegras({ dados, apiUrl, aoSalvar, aoCancelar }) {
     <div className="mt-4 rounded-2xl border border-[#cde9ea] bg-[#f6fbfb] p-4 space-y-4">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="space-y-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#048187]">Viagem (106) • bater em todos os ciclos</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#048187]">Viagem (105) • bater em todos os ciclos</p>
           {grupo('Venda Direta', 'vd_106', 'VD', true)}
           {grupo('Loja', 'loja_106', 'LOJA', true)}
         </div>
@@ -430,7 +430,7 @@ function ResumoRegras({ dados }) {
   return (
     <div className="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-3">
       <div className="rounded-xl bg-[#f6fbfb] border border-[#e1f0f0] p-3 space-y-1">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#048187]">Viagem (106) • em C14, C15, C16 e C17</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#048187]">Viagem (105) • em C14, C15, C16 e C17</p>
         {linha('VD', nomes('VD', r.vd_106))}
         {linha('Loja', nomes('LOJA', r.loja_106))}
       </div>
