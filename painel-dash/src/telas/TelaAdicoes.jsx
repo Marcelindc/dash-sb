@@ -15,6 +15,22 @@ const corFaixa = (percentual) => {
 };
 
 const formatarInteiro = (valor) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(Number(valor || 0));
+// A.L. = Inícios + Reinícios (pedido do usuário, 04/12/2026: as colunas I e R viraram uma só).
+const valorAL = (item) => Number(item?.inicios || 0) + Number(item?.reinicios || 0);
+// Linha sem meta que junta os códigos de uma equipe (ex.: GRAZIELLE 2.975 + 25.539): mostra todos.
+const codigosDaLinha = (item) => {
+  const principal = String(item?.cod_estrutura || '').replace(/\D/g, '');
+  if (!item?.linha_por_equipe) return principal ? [principal] : [];
+  const todos = (Array.isArray(item?.codigos_vinculados) ? item.codigos_vinculados : [])
+    .map((c) => String(c || '').replace(/\D/g, ''))
+    .filter(Boolean);
+  return [...new Set([principal, ...todos].filter(Boolean))];
+};
+const textoCodigos = (item) => {
+  const codigos = codigosDaLinha(item);
+  if (codigos.length <= 1) return String(item?.cod_estrutura || '');
+  return codigos.map((c) => formatarInteiro(c)).join(' + ');
+};
 const formatarPercentual = (valor) => `${Number(valor || 0).toFixed(1).replace('.', ',')}%`;
 const formatarDataHora = (valor) => {
   // O backend manda microssegundos (.219426); o Safari só aceita até milissegundos.
@@ -77,6 +93,10 @@ export default function TelaAdicoes({ apiUrl, ciclo, nucleos = [], estruturas = 
       if (item?.meta_id) params.meta_id = Number(item.meta_id);
       if (item?.cod_estrutura) params.cod_estrutura = String(item.cod_estrutura);
       else params.estrutura = String(item?.estrutura || '');
+      if (!item?.meta_id && item?.linha_por_equipe && Array.isArray(item?.codigos_vinculados) && item.codigos_vinculados.length) {
+        params.codigos = item.codigos_vinculados.join(',');
+        params.estrutura = String(item?.estrutura || '');
+      }
       const resposta = await axios.get(`${apiUrl}/adicoes/detalhe`, { params });
       setDetalhe(resposta.data || null);
     } catch (e) {
@@ -148,11 +168,10 @@ export default function TelaAdicoes({ apiUrl, ciclo, nucleos = [], estruturas = 
       {erro ? <div className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{erro}</div> : null}
       {mensagem ? <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">{mensagem}</div> : null}
 
-      <section className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3">
+      <section className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3">
         <CardNumero titulo="Base Total (BT)" valor={totais.bt} />
         <CardNumero titulo="Base Ativa (BA)" valor={totais.ba} />
-        <CardNumero titulo="Inícios (I)" valor={totais.inicios} />
-        <CardNumero titulo="Reinícios (R)" valor={totais.reinicios} />
+        <CardNumero titulo="A.L." valor={valorAL(totais)} subtitulo="Inícios + Reinícios" />
         <CardNumero titulo="I6" valor={totais.i6} destaque="#7c1f31" subtitulo="Subtraído das Adições" />
         <CardNumero titulo="Adições" valor={totais.adicoes} destaque={corAdicoes} />
         <CardNumero titulo="Meta Adições" valor={totais.meta_adicoes} destaque="#465a5d" />
@@ -186,14 +205,13 @@ export default function TelaAdicoes({ apiUrl, ciclo, nucleos = [], estruturas = 
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1220px] text-[12px]">
+            <table className="w-full min-w-[1140px] text-[12px]">
               <thead className="bg-[#f7fafb] text-[10px] uppercase text-gray-400">
                 <tr>
                   <th className="px-4 py-3 text-left">Estrutura</th>
                   <th className="px-3 py-3 text-center">BT</th>
                   <th className="px-3 py-3 text-center">BA</th>
-                  <th className="px-3 py-3 text-center">I</th>
-                  <th className="px-3 py-3 text-center">R</th>
+                  <th className="px-3 py-3 text-center" title="Inícios + Reinícios">A.L.</th>
                   <th className="px-3 py-3 text-center">I6</th>
                   <th className="px-3 py-3 text-center">Adições</th>
                   <th className="px-3 py-3 text-center">Meta</th>
@@ -212,12 +230,11 @@ export default function TelaAdicoes({ apiUrl, ciclo, nucleos = [], estruturas = 
                     <tr key={`${cod}-${item.estrutura}`} className="border-t border-gray-100 hover:bg-[#fbfefe]">
                       <td className="px-4 py-3">
                         <p className="font-black text-gray-700">{item.estrutura}</p>
-                        <p className="text-[10px] font-bold text-gray-400">Cód. {cod} • {(['N1','N2','N3'].includes(normalizar(item?.nucleo).replace('NUCLEO ', 'N')) ? normalizar(item?.nucleo).replace('NUCLEO ', 'N') : inferirNucleo(item.estrutura))}</p>
+                        <p className="text-[10px] font-bold text-gray-400">Cód. {textoCodigos(item)} • {(['N1','N2','N3'].includes(normalizar(item?.nucleo).replace('NUCLEO ', 'N')) ? normalizar(item?.nucleo).replace('NUCLEO ', 'N') : inferirNucleo(item.estrutura))}</p>
                       </td>
                       <td className="px-3 py-3 text-center font-black text-gray-700">{formatarInteiro(item.bt)}</td>
                       <td className="px-3 py-3 text-center font-black text-[#048187]">{formatarInteiro(item.ba)}</td>
-                      <td className="px-3 py-3 text-center font-bold text-gray-700">{formatarInteiro(item.inicios)}</td>
-                      <td className="px-3 py-3 text-center font-bold text-gray-700">{formatarInteiro(item.reinicios)}</td>
+                      <td className="px-3 py-3 text-center font-bold text-gray-700">{formatarInteiro(valorAL(item))}</td>
                       <td className="px-3 py-3 text-center font-bold text-[#7c1f31]">{formatarInteiro(item.i6)}</td>
                       <td className="px-3 py-3 text-center"><span className="inline-flex min-w-[48px] justify-center rounded-full px-2.5 py-1 font-black" style={{ color: Number(item.adicoes || 0) < 0 ? '#7c1f31' : '#048187', backgroundColor: Number(item.adicoes || 0) < 0 ? '#fff2f5' : '#e9f7f7' }}>{formatarInteiro(item.adicoes)}</span></td>
                       <td className="px-3 py-3 text-center font-black text-gray-700">{formatarInteiro(item.meta_adicoes)}</td>
@@ -240,7 +257,7 @@ export default function TelaAdicoes({ apiUrl, ciclo, nucleos = [], estruturas = 
               <div>
                 <p className="text-[10px] font-black uppercase tracking-wider text-[#048187]">Detalhamento de Adições</p>
                 <h3 className="mt-1 text-xl font-black text-gray-700">{detalheEstrutura.estrutura || 'Carregando...'}</h3>
-                <p className="text-xs font-bold text-gray-400 mt-1">Cód. {detalheEstrutura.cod_estrutura || '-'}</p>
+                <p className="text-xs font-bold text-gray-400 mt-1">Cód. {textoCodigos(detalheEstrutura) || '-'}</p>
               </div>
               <button type="button" onClick={() => setDetalhe(null)} className="w-9 h-9 rounded-xl bg-[#fff3f5] text-[#7c1f31] flex items-center justify-center"><X size={18} /></button>
             </div>
@@ -248,8 +265,8 @@ export default function TelaAdicoes({ apiUrl, ciclo, nucleos = [], estruturas = 
               <div className="p-10 text-center text-[#048187] font-black">Carregando detalhamento...</div>
             ) : (
               <div className="p-5 space-y-5">
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                  {[['BT', detalheEstrutura.bt], ['BA', detalheEstrutura.ba], ['I', detalheEstrutura.inicios], ['R', detalheEstrutura.reinicios], ['I6', detalheEstrutura.i6]].map(([rotulo, valor]) => (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {[['BT', detalheEstrutura.bt], ['BA', detalheEstrutura.ba], ['A.L.', valorAL(detalheEstrutura)], ['I6', detalheEstrutura.i6]].map(([rotulo, valor]) => (
                     <div key={rotulo} className="rounded-2xl bg-[#f7fafb] border border-gray-100 p-3">
                       <p className="text-[9px] font-black uppercase text-gray-400">{rotulo}</p>
                       <p className="mt-1 text-xl font-black text-gray-700">{formatarInteiro(valor)}</p>
@@ -261,7 +278,7 @@ export default function TelaAdicoes({ apiUrl, ciclo, nucleos = [], estruturas = 
                   <div className="rounded-2xl border border-[#dcecee] bg-[#f7fbfb] p-4">
                     <p className="text-[10px] font-black uppercase tracking-wide text-[#048187]">Adições</p>
                     <p className="mt-2 text-2xl font-black" style={{ color: Number(detalheEstrutura.adicoes || 0) < 0 ? '#7c1f31' : '#048187' }}>{formatarInteiro(detalheEstrutura.adicoes)}</p>
-                    <p className="mt-2 text-xs font-semibold text-gray-400">(I + R) - I6</p>
+                    <p className="mt-2 text-xs font-semibold text-gray-400">A.L. - I6</p>
                   </div>
                   <div className="rounded-2xl border border-gray-100 p-4">
                     <p className="text-[10px] font-black uppercase tracking-wide text-gray-400">Meta</p>
@@ -279,8 +296,8 @@ export default function TelaAdicoes({ apiUrl, ciclo, nucleos = [], estruturas = 
 
                 <div className="rounded-2xl border border-[#f0d7dc] bg-[#fffafb] p-4">
                   <p className="text-[10px] font-black uppercase tracking-wide text-[#7c1f31]">Cálculo</p>
-                  <p className="mt-2 text-lg font-black text-gray-700">({formatarInteiro(detalheEstrutura.inicios)} + {formatarInteiro(detalheEstrutura.reinicios)}) - {formatarInteiro(detalheEstrutura.i6)} = <span className={Number(detalheEstrutura.adicoes || 0) < 0 ? 'text-[#7c1f31]' : 'text-[#048187]'}>{formatarInteiro(detalheEstrutura.adicoes)}</span></p>
-                  <p className="mt-1 text-xs font-semibold text-gray-400">Adições = (Inícios + Reinícios) - I6</p>
+                  <p className="mt-2 text-lg font-black text-gray-700">{formatarInteiro(valorAL(detalheEstrutura))} - {formatarInteiro(detalheEstrutura.i6)} = <span className={Number(detalheEstrutura.adicoes || 0) < 0 ? 'text-[#7c1f31]' : 'text-[#048187]'}>{formatarInteiro(detalheEstrutura.adicoes)}</span></p>
+                  <p className="mt-1 text-xs font-semibold text-gray-400">Adições = A.L. - I6 (A.L. = Inícios + Reinícios)</p>
                 </div>
 
                 <div className="rounded-2xl border border-gray-100 overflow-hidden">

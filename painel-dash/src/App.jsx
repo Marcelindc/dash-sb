@@ -4207,7 +4207,7 @@ function BlocoSupervisoresER({ supervisores = [], mostrarEstrutura = false }) {
     <div className="bg-white rounded-2xl border border-amber-100 shadow-sm overflow-hidden">
       <div className="px-5 py-4 border-b border-amber-100 bg-amber-50/60">
         <p className="font-bold text-gray-700">Supervisores</p>
-        <p className="text-xs text-gray-500 mt-0.5">Metas do ER inteiro: reativar a base que começou o ciclo como I4, I5 ou I6 (vale a ativação de qualquer consultor e pelo app) e Adições líquidas (Inícios + Reinícios − I6).</p>
+        <p className="text-xs text-gray-500 mt-0.5">Metas do ER inteiro: reativar a base que começou o ciclo como I4, I5 ou I6 (vale a ativação de qualquer consultor e pelo app) e Adições líquidas (A.L. − I6; A.L. = Inícios + Reinícios).</p>
       </div>
       <div className="divide-y divide-gray-100">
         {lista.map((s) => {
@@ -4234,7 +4234,7 @@ function BlocoSupervisoresER({ supervisores = [], mostrarEstrutura = false }) {
                 valorTexto={formatarNumeroBR(adicoes.realizado || 0)}
                 metaTexto={metaAdicoes > 0 ? `Meta ${formatarNumeroBR(metaAdicoes)}` : 'Sem meta cadastrada'}
                 atingimento={metaAdicoes > 0 ? (Number(adicoes.realizado || 0) / metaAdicoes) * 100 : 0}
-                detalhe={`Inícios ${formatarNumeroBR(adicoes.inicios || 0)} + Reinícios ${formatarNumeroBR(adicoes.reinicios || 0)} − I6 ${formatarNumeroBR(adicoes.i6 || 0)}${metaAdicoes > 0 ? (Number(adicoes.faltam || 0) > 0 ? ` • faltam ${formatarNumeroBR(adicoes.faltam)}` : ' • meta batida') : ''}`}
+                detalhe={`A.L. ${formatarNumeroBR(Number(adicoes.inicios || 0) + Number(adicoes.reinicios || 0))} − I6 ${formatarNumeroBR(adicoes.i6 || 0)}${metaAdicoes > 0 ? (Number(adicoes.faltam || 0) > 0 ? ` • faltam ${formatarNumeroBR(adicoes.faltam)}` : ' • meta batida') : ''}`}
               />
             </div>
           );
@@ -4629,7 +4629,7 @@ function ModalMetasReais({ aberto, onClose, apiUrl, cicloPadrao = '', onAtualiza
             <div className="rounded-2xl border border-amber-100 overflow-hidden">
               <div className="bg-amber-50/60 px-4 py-3">
                 <p className="font-bold text-gray-700">Supervisores</p>
-                <p className="text-xs text-gray-500">Não dividem a Meta Receita. Ativos I4–I6 = % da base que começou o ciclo como I4, I5 ou I6 a reativar no ER (qualquer consultor ou app). Adições = Inícios + Reinícios − I6 do ER.</p>
+                <p className="text-xs text-gray-500">Não dividem a Meta Receita. Ativos I4–I6 = % da base que começou o ciclo como I4, I5 ou I6 a reativar no ER (qualquer consultor ou app). Adições = A.L. (Inícios + Reinícios) − I6 do ER.</p>
               </div>
               <div className="divide-y divide-gray-100">
                 {form.supervisores.map((s, idx) => (
@@ -6742,7 +6742,12 @@ export default function App() {
     try {
       const params = { ciclo };
       if (item?.meta_id) params.meta_id = Number(item.meta_id);
-      else if (item?.cod_estrutura) params.cod_estrutura = String(item.cod_estrutura);
+      else if (item?.linha_por_equipe && Array.isArray(item?.codigos_vinculados) && item.codigos_vinculados.length) {
+        // Equipe sem meta no ciclo com mais de um código (GRAZIELLE, BERÇÁRIO): revendedores de todos.
+        params.codigos = item.codigos_vinculados.join(',');
+        params.cod_estrutura = String(item?.cod_estrutura || '');
+        params.estrutura = String(item?.estrutura || '');
+      } else if (item?.cod_estrutura) params.cod_estrutura = String(item.cod_estrutura);
       else params.estrutura = String(item?.estrutura || '');
       const resposta = await axios.get(`${API_URL}/adicoes/detalhe`, {
         params,
@@ -13287,16 +13292,16 @@ const enviarArquivo = async (tipo) => {
                 const percentual = Number(item?.percentual_meta || 0);
                 const cor = corPorFaixaMeta(percentual);
                 return (
-                  <div key={`${item?.meta_id || item?.cod_estrutura || item?.estrutura || indice}`} className="grid grid-cols-[minmax(230px,2.4fr)_repeat(9,minmax(70px,1fr))_58px] items-stretch min-w-[1080px]">
+                  <div key={`${item?.meta_id || item?.cod_estrutura || item?.estrutura || indice}`} className="grid grid-cols-[minmax(230px,2.4fr)_repeat(8,minmax(70px,1fr))_58px] items-stretch min-w-[1010px]">
                     <div className="px-5 py-4 flex flex-col justify-center min-w-0">
                       <p className="text-sm font-black text-gray-700 truncate">{item?.estrutura || 'Estrutura'}</p>
-                      <p className="mt-1 text-[10px] font-bold text-gray-400 truncate">Cód. {item?.cod_estrutura || '-'}{Number(item?.qtd_estruturas_vinculadas || 0) > 1 ? ` • ${item.qtd_estruturas_vinculadas} vinculadas` : ''}</p>
+                      <p className="mt-1 text-[10px] font-bold text-gray-400 truncate">Cód. {item?.linha_por_equipe && Array.isArray(item?.codigos_vinculados) && item.codigos_vinculados.length > 1 ? item.codigos_vinculados.map((c) => formatarNumeroBR(Number(String(c).replace(/\D/g, '')), 0)).join(' + ') : (item?.cod_estrutura || '-')}{!item?.linha_por_equipe && Number(item?.qtd_estruturas_vinculadas || 0) > 1 ? ` • ${item.qtd_estruturas_vinculadas} vinculadas` : ''}</p>
                     </div>
                     {[
                       ['BT', item?.bt, '#334155'],
                       ['BA', item?.ba, '#048187'],
-                      ['I', item?.inicios, '#334155'],
-                      ['R', item?.reinicios, '#334155'],
+                      // A.L. = Inícios + Reinícios (04/12/2026: I e R viraram uma coluna só).
+                      ['A.L.', Number(item?.inicios || 0) + Number(item?.reinicios || 0), '#334155'],
                       ['I6', item?.i6, '#7c1f31'],
                       ['ADIÇÕES', item?.adicoes, Number(item?.adicoes || 0) < 0 ? '#7c1f31' : '#048187'],
                       ['META', item?.meta_adicoes, '#334155'],
@@ -15031,7 +15036,7 @@ const enviarArquivo = async (tipo) => {
                         onClickDetalhe={() => abrirModalValExp(
                           `${i.estrutura} • ADIÇÕES`,
                           formatarNumeroBR(adicoesLinha.realizado, 0),
-                          'Indicador calculado por (Inícios + Reinícios) - I6.',
+                          'Indicador calculado por A.L. − I6 (A.L. = Inícios + Reinícios).',
                           [
                             { label: 'Meta Adições', valor: formatarNumeroBR(adicoesLinha.meta, 0) },
                             { label: 'Realizado', valor: formatarNumeroBR(adicoesLinha.realizado, 0) },
@@ -15113,7 +15118,7 @@ const enviarArquivo = async (tipo) => {
                   <CardKpi titulo="Adições" valor={formatarNumeroBR(obterInfoAdicoesEstrutura(detalheMeta).realizado, 0)} percentual={obterInfoAdicoesEstrutura(detalheMeta).percentual} cor={corPorFaixaMeta(obterInfoAdicoesEstrutura(detalheMeta).percentual)} labelMeta="Meta Adições" valorMeta={formatarNumeroBR(obterInfoAdicoesEstrutura(detalheMeta).meta, 0)} onAbrir={() => abrirModalValExp(
                   `ADIÇÕES - ${detalheMeta?.estrutura || estruturaSelecionada || 'Estrutura'}`,
                   formatarNumeroBR(obterInfoAdicoesEstrutura(detalheMeta).realizado, 0),
-                  'Indicador calculado por (Inícios + Reinícios) - I6.',
+                  'Indicador calculado por A.L. − I6 (A.L. = Inícios + Reinícios).',
                   [
                     { label: 'Meta Adições', valor: formatarNumeroBR(obterInfoAdicoesEstrutura(detalheMeta).meta, 0) },
                     { label: 'Realizado', valor: formatarNumeroBR(obterInfoAdicoesEstrutura(detalheMeta).realizado, 0) },
