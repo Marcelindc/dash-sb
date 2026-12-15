@@ -7,6 +7,7 @@
 import { Fragment, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { ordenarPorPercentualMeta } from './ordenarPorMeta';
+import { nomeDiaSemMeta } from './diaSemMeta';
 
 const formatarMoeda = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 }).format(Number(v || 0));
 const formatarNumeroBR = (v, casas = 0) => Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
@@ -46,12 +47,12 @@ function CelulasMeta({ item, diaUtil }) {
 }
 
 // Celular: um cartão por estrutura (a tabela larga escondia número e "+" fora da tela).
-function ResumoLinhaCelular({ item, diaUtil }) {
+function ResumoLinhaCelular({ item, diaUtil, feriado }) {
   const meta = Number(item?.meta_hoje || 0);
   const vendido = Number(item?.vendido_hoje || 0);
   const percentual = calcPerc(vendido, meta);
   let rotulo = 'Sem meta';
-  if (!diaUtil) rotulo = vendido > 0 ? 'Bônus de fim de semana' : '—';
+  if (!diaUtil) rotulo = vendido > 0 ? `Bônus de ${nomeDiaSemMeta(feriado).toLowerCase()}` : '—';
   else if (meta > 0) rotulo = `Meta ${formatarMoeda(meta)}`;
   else if (!(item?.sem_meta || item?.sem_meta_individual)) rotulo = 'Meta batida';
   return (
@@ -100,7 +101,7 @@ const percentualDoDia = (diaUtil) => (item) => {
 };
 const ordenarDoDia = (lista, diaUtil) => ordenarPorPercentualMeta(lista, percentualDoDia(diaUtil), (item) => item?.vendido_hoje);
 
-export default function EstruturasDoDia({ estruturas: estruturasRecebidas = [], diaUtil = true, abertasIniciais = [], rotulos = {} }) {
+export default function EstruturasDoDia({ estruturas: estruturasRecebidas = [], diaUtil = true, feriado = false, abertasIniciais = [], rotulos = {} }) {
   const r = { ...ROTULOS_VD, ...rotulos };
   const estruturas = ordenarDoDia(estruturasRecebidas, diaUtil).map((item) => ({
     ...item,
@@ -126,7 +127,7 @@ export default function EstruturasDoDia({ estruturas: estruturasRecebidas = [], 
           <p className="text-xs text-gray-500 font-semibold mt-1">
             {diaUtil
               ? `Meta do dia = o que falta da meta do ciclo até ontem ÷ dias úteis restantes (seg–sex). Clique no + para ver ${r.artigo} ${r.pessoas}.`
-              : 'Fim de semana: não há meta do dia. O que vender hoje é bônus e baixa a meta dos próximos dias úteis.'}
+              : `${nomeDiaSemMeta(feriado)}: não há meta do dia. O que vender hoje é bônus e baixa a meta dos próximos dias úteis.`}
           </p>
         </div>
         <span className="text-xs font-black text-[#257B9C]">{estruturas.length} {r.itens}</span>
@@ -155,7 +156,7 @@ export default function EstruturasDoDia({ estruturas: estruturasRecebidas = [], 
                     <span className="text-[13px] font-black text-gray-700 truncate">{item?.estrutura || 'Não informada'}</span>
                     {item?.nucleo && item.nucleo !== 'SEM META' && <span className="text-[10px] font-black text-gray-400 shrink-0">{item.nucleo}</span>}
                   </span>
-                  <ResumoLinhaCelular item={item} diaUtil={diaUtil} />
+                  <ResumoLinhaCelular item={item} diaUtil={diaUtil} feriado={feriado} />
                 </span>
               </button>
               {aberta && (
@@ -166,7 +167,7 @@ export default function EstruturasDoDia({ estruturas: estruturasRecebidas = [], 
                         <span className="text-[12px] font-bold text-gray-700 truncate">{consultor?.consultor || 'Não identificado'}</span>
                         {consultor?.tag ? <Etiqueta texto={consultor.tag} pequena /> : consultor?.sem_meta_individual && <Etiqueta texto="sem meta" pequena />}
                       </span>
-                      <ResumoLinhaCelular item={consultor} diaUtil={diaUtil} />
+                      <ResumoLinhaCelular item={consultor} diaUtil={diaUtil} feriado={feriado} />
                     </li>
                   ))}
                 </ul>
@@ -176,7 +177,7 @@ export default function EstruturasDoDia({ estruturas: estruturasRecebidas = [], 
         })}
         <li className="px-4 py-3 bg-[#f5fafd]">
           <p className="text-[11px] font-black text-gray-600">{r.total}</p>
-          <ResumoLinhaCelular item={{ meta_hoje: metaTotal, vendido_hoje: totalVendido }} diaUtil={diaUtil} />
+          <ResumoLinhaCelular item={{ meta_hoje: metaTotal, vendido_hoje: totalVendido }} diaUtil={diaUtil} feriado={feriado} />
         </li>
       </ul>
 
@@ -279,7 +280,7 @@ export default function EstruturasDoDia({ estruturas: estruturasRecebidas = [], 
                   <td className="px-4 py-4 text-right font-black text-[#7c1f31]">{metaTotal - totalVendido > 0 ? formatarMoeda(metaTotal - totalVendido) : 'Batida'}</td>
                 </>
               ) : (
-                <td colSpan={3} className="px-4 py-4 text-right font-black text-[#15803d]">Bônus de fim de semana</td>
+                <td colSpan={3} className="px-4 py-4 text-right font-black text-[#15803d]">Bônus de {nomeDiaSemMeta(feriado).toLowerCase()}</td>
               )}
             </tr>
           </tfoot>

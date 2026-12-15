@@ -24,6 +24,7 @@ import { ResumoIndicadorIaf } from './cards/ResumoIndicadorIaf';
 import BaixarRelatorio from './relatorios/BaixarRelatorio';
 import { colunaExtra, criarCasador, dadosDoDia, definicaoIaf, definicaoValorMeta, nucleoCurto, ROTULOS_LOJA } from './relatorios/definicoes';
 import EstruturasDoDia from './cards/EstruturasDoDia';
+import { nomeDiaSemMeta } from './cards/diaSemMeta';
 import CadastroEstruturasPorCodigo from './cadastro/CadastroEstruturasPorCodigo';
 
 import './dashboard-refinado.css';
@@ -6151,6 +6152,7 @@ export default function App() {
     consultores: [],
     unidades: [],
     diaUtil: true,
+    feriado: false,
     ciclo: '',
     conferida: false,
   });
@@ -12275,6 +12277,7 @@ const enviarArquivo = async (tipo) => {
         nucleos: Array.isArray(metaDiariaServidor.nucleos) ? metaDiariaServidor.nucleos : [],
         meta_diaria_estruturas: Number(metaDiariaServidor.meta_diaria || 0),
         dia_util: metaDiariaServidor.dia_util !== false,
+        feriado: metaDiariaServidor.feriado === true,
       };
     }
     const diasTotal = Math.max(
@@ -12583,6 +12586,7 @@ const enviarArquivo = async (tipo) => {
       filtros_aplicados: {},
       dias_total: Number(dados?.dias_total || 0),
       dia_util: dados?.dia_util !== false,
+      feriado: dados?.feriado === true,
     };
 
     const chave = `${String(usuarioLogado?.email || usuarioLogado?.id || '')}|${gerarChaveFiltros(filtrosDetalhe)}`;
@@ -12693,7 +12697,8 @@ const enviarArquivo = async (tipo) => {
     hoje.setHours(0, 0, 0, 0);
     const dataReferencia = parseDataLocal(filtrosAtivos?.data_fim) || hoje;
     const fimCiclo = parseDataLocal(dados?.fim_ciclo);
-    const diasRestantes = somarDiasPonderados(dataReferencia, fimCiclo);
+    // O servidor já manda os dias úteis que faltam (sem feriado); a conta local fica só para respostas antigas.
+    const diasRestantes = Number(dados?.dias_uteis_restantes ?? somarDiasPonderados(dataReferencia, fimCiclo));
     const mediaNecessaria = diasRestantes > 0 ? valorFaltante / diasRestantes : 0;
     const faltaHoje = Math.max(metaDiaria - realizadoDiario, 0);
     const sobraHoje = Math.max(realizadoDiario - metaDiaria, 0);
@@ -13135,7 +13140,7 @@ const enviarArquivo = async (tipo) => {
 
         <GradeCardsTopo>
           <CardKpi titulo="Realizado Total" valor={formatarAbrev(realizadoTotal)} percentual={pTotal} cor={corPorFaixaMeta(pTotal)} labelMeta="Meta Faturamento" valorMeta={formatarAbrev(metaTotal)} onAbrir={abrirDetRealizadoTotal} />
-          <CardKpi titulo="Realizado Diário" valor={formatarAbrev(realizadoHoje)} percentual={diaUtilHoje ? pDia : null} cor={diaUtilHoje ? corPorFaixaMeta(pDia) : '#16a34a'} labelMeta={diaUtilHoje ? 'Meta do Dia da Estrutura' : 'Fim de semana · bônus'} valorMeta={diaUtilHoje ? formatarAbrev(metaHoje) : '—'} onAbrir={abrirDetRealizadoDiario} />
+          <CardKpi titulo="Realizado Diário" valor={formatarAbrev(realizadoHoje)} percentual={diaUtilHoje ? pDia : null} cor={diaUtilHoje ? corPorFaixaMeta(pDia) : '#16a34a'} labelMeta={diaUtilHoje ? 'Meta do Dia da Estrutura' : `${nomeDiaSemMeta(dados?.feriado)} · bônus`} valorMeta={diaUtilHoje ? formatarAbrev(metaHoje) : '—'} onAbrir={abrirDetRealizadoDiario} />
           <CardKpi
             titulo="Realizado Eudora"
             valor={formatarAbrev(realizadoEudora)}
@@ -13683,7 +13688,7 @@ const enviarArquivo = async (tipo) => {
         </div>
         <GradeCardsTopo>
           <CardKpi titulo="Realizado Total" valor={formatarAbrev(dados.valor_total)} percentual={pTot} cor={corPorFaixaMeta(pTot)} labelMeta="Meta Faturamento" valorMeta={formatarAbrev(metaFaturamentoDashboard)} onAbrir={abrirDetRealizadoTotal} />
-          <CardKpi titulo="Realizado Diário" valor={formatarAbrev(dados.realizado_diario || 0)} percentual={dados.dia_util === false ? null : pDia} cor={dados.dia_util === false ? '#16a34a' : corPorFaixaMeta(pDia)} labelMeta={dados.dia_util === false ? 'Fim de semana · bônus' : 'Meta do Dia'} valorMeta={dados.dia_util === false ? '—' : formatarAbrev(dados.meta_diaria || 0)} onAbrir={abrirDetRealizadoDiario} />
+          <CardKpi titulo="Realizado Diário" valor={formatarAbrev(dados.realizado_diario || 0)} percentual={dados.dia_util === false ? null : pDia} cor={dados.dia_util === false ? '#16a34a' : corPorFaixaMeta(pDia)} labelMeta={dados.dia_util === false ? `${nomeDiaSemMeta(dados.feriado)} · bônus` : 'Meta do Dia'} valorMeta={dados.dia_util === false ? '—' : formatarAbrev(dados.meta_diaria || 0)} onAbrir={abrirDetRealizadoDiario} />
           <CardKpi titulo="Realizado Eudora" valor={formatarAbrev(dados.realizado_eudora || 0)} percentual={pEudora} cor={corPorFaixaMeta(pEudora)} labelMeta={`Meta Eudora (${formatarNumeroBR(dados.meta_eudora_percentual || 20, 1)}%)`} valorMeta={formatarAbrev(dados.meta_eudora || 0)} onAbrir={abrirDetalheEudora} />
           <CardTendencia valor={formatarAbrev(dados.tendencia_ciclo || 0)} cor={tendenciaAtingeMetaDashboard ? '#16a34a' : '#ef4444'} positiva={tendenciaAtingeMetaDashboard} icone={tPos ? TrendingUp : TrendingDown} status={dados.status_tendencia || 'Sem tendência'} labelGap="Gap Tendência" valorGap={formatarAbrev(dados.gap_tendencia || 0)} onAbrir={abrirDetTendencia} />
           <CardPedidos
@@ -14805,7 +14810,7 @@ const enviarArquivo = async (tipo) => {
         {visaoMetas === 'estruturas' && (
           <GradeCardsTopo variante="cinco">
             <CardKpi titulo="Faturamento Geral" valor={formatarAbrev(dadosMetas?.realizado_total_geral)} percentual={calcPerc(dadosMetas?.realizado_total_geral, dadosMetas?.meta_total_geral)} cor={corPorFaixaMeta(calcPerc(dadosMetas?.realizado_total_geral, dadosMetas?.meta_total_geral))} labelMeta="Meta Faturamento" valorMeta={formatarAbrev(dadosMetas?.meta_total_geral)} onAbrir={abrirDetalheFaturamentoGeralMetas} />
-            <CardKpi titulo="Realizado Diário" valor={formatarAbrev(dados?.realizado_diario)} percentual={dados?.dia_util === false ? null : calcPerc(dados?.realizado_diario, dados?.meta_diaria)} cor={dados?.dia_util === false ? '#16a34a' : corPorFaixaMeta(calcPerc(dados?.realizado_diario, dados?.meta_diaria))} labelMeta={dados?.dia_util === false ? 'Fim de semana · bônus' : 'Meta do Dia'} valorMeta={dados?.dia_util === false ? '—' : formatarAbrev(dados?.meta_diaria)} onAbrir={abrirDetRealizadoDiario} />
+            <CardKpi titulo="Realizado Diário" valor={formatarAbrev(dados?.realizado_diario)} percentual={dados?.dia_util === false ? null : calcPerc(dados?.realizado_diario, dados?.meta_diaria)} cor={dados?.dia_util === false ? '#16a34a' : corPorFaixaMeta(calcPerc(dados?.realizado_diario, dados?.meta_diaria))} labelMeta={dados?.dia_util === false ? `${nomeDiaSemMeta(dados?.feriado)} · bônus` : 'Meta do Dia'} valorMeta={dados?.dia_util === false ? '—' : formatarAbrev(dados?.meta_diaria)} onAbrir={abrirDetRealizadoDiario} />
             <CardKpi titulo="Eudora Geral" valor={formatarAbrev(eudoraGeral)} percentual={percentualEudoraGeral} cor={corPorFaixaMeta(percentualEudoraGeral)} labelMeta={`Meta Eudora (${formatarNumeroBR(metaEudoraGeralPercentual, 1)}%)`} valorMeta={formatarAbrev(metaEudoraGeralValor)} onAbrir={abrirDetalheEudoraGeralMetas} />
             <CardIndicadores
               onAbrir={() => abrirModalValExp(
@@ -20310,6 +20315,7 @@ const enviarArquivo = async (tipo) => {
         aberto: true,
         unidades,
         diaUtil: dadosLoja?.resumo?.dia_util !== false,
+        feriado: dadosLoja?.resumo?.feriado === true,
         ciclo: dadosLoja?.resumo?.ciclo || cicloSelecionadoLoja || '',
         atualizacao: resumoCardsLoja?.ultima_atualizacao || '',
         total: Number(
@@ -21903,7 +21909,7 @@ const enviarArquivo = async (tipo) => {
                 valor={formatarMoedaCompactaCard(resumoCardsLoja.realizado_diario || 0)}
                 percentual={resumoCardsLoja.dia_util === false ? null : calcPerc(resumoCardsLoja.realizado_diario || 0, resumoCardsLoja.meta_diaria || 0)}
                 cor={resumoCardsLoja.dia_util === false ? '#16a34a' : corPorFaixaMeta(calcPerc(resumoCardsLoja.realizado_diario || 0, resumoCardsLoja.meta_diaria || 0))}
-                labelMeta={resumoCardsLoja.dia_util === false ? 'Fim de semana · bônus' : 'Meta do dia'}
+                labelMeta={resumoCardsLoja.dia_util === false ? `${nomeDiaSemMeta(resumoCardsLoja.feriado)} · bônus` : 'Meta do dia'}
                 valorMeta={resumoCardsLoja.dia_util === false ? '—' : formatarMoedaCompactaCard(resumoCardsLoja.meta_diaria || 0)}
                 onAbrir={abrirDetalheVendaDiariaLoja}
               />
@@ -23777,7 +23783,7 @@ const enviarArquivo = async (tipo) => {
               <ResumoDetalhe
                 itens={prepararResumoDetalhe(modalRealizadoDiarioVD.resumo?.dia_util === false
                   ? [
-                    { label: 'Meta do dia', valor: 'Fim de semana' },
+                    { label: 'Meta do dia', valor: nomeDiaSemMeta(modalRealizadoDiarioVD.resumo?.feriado) },
                     { label: 'Vendido hoje (bônus)', valor: formatarMoeda(modalRealizadoDiarioVD.resumo?.realizado_hoje || 0) },
                     { label: 'Como conta', valor: 'Baixa a meta de segunda' },
                   ]
@@ -23834,7 +23840,7 @@ const enviarArquivo = async (tipo) => {
                   }
                 </span>
                 <span className="rounded-full bg-white border border-gray-100 px-3 py-2">
-                  Meta do dia: só segunda a sexta · fim de semana é bônus
+                  Meta do dia: só segunda a sexta · fim de semana e feriado são bônus
                 </span>
               </div>
 
@@ -23962,6 +23968,7 @@ const enviarArquivo = async (tipo) => {
                   <EstruturasDoDia
                     estruturas={modalRealizadoDiarioVD.estruturas}
                     diaUtil={modalRealizadoDiarioVD.resumo?.dia_util !== false}
+                    feriado={modalRealizadoDiarioVD.resumo?.feriado === true}
                   />
                 </>
               )}
@@ -24031,7 +24038,7 @@ const enviarArquivo = async (tipo) => {
                   <ResumoDetalhe
                     itens={prepararResumoDetalhe(modalVendaDiariaLoja.diaUtil === false
                       ? [
-                        { label: 'Meta do dia', valor: 'Fim de semana' },
+                        { label: 'Meta do dia', valor: nomeDiaSemMeta(modalVendaDiariaLoja.feriado) },
                         { label: `${rotuloVendido} (bônus)`, valor: formatarMoeda(total) },
                         { label: 'Como conta', valor: 'Baixa a meta de segunda' },
                       ]
@@ -24059,13 +24066,14 @@ const enviarArquivo = async (tipo) => {
                   {modalVendaDiariaLoja.conferida ? '✓ Total conferido com unidades e consultoras' : 'Conferência da composição indisponível'}
                 </span>
                 <span className="rounded-full bg-white border border-gray-100 px-3 py-2">
-                  Meta do dia: só segunda a sexta · fim de semana é bônus
+                  Meta do dia: só segunda a sexta · fim de semana e feriado são bônus
                 </span>
               </div>
 
               <EstruturasDoDia
                 estruturas={modalVendaDiariaLoja.unidades || []}
                 diaUtil={modalVendaDiariaLoja.diaUtil !== false}
+                feriado={modalVendaDiariaLoja.feriado === true}
                 rotulos={ROTULOS_DIA_LOJA}
               />
             </div>
