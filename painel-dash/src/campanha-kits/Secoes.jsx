@@ -38,9 +38,9 @@ function frase({ missao, evolucao, campanha, estado }) {
   if (estado === 'antes') return `A missão começa em ${diaMes(campanha.inicio)}.`;
   if (estado === 'encerrada') return missao.liberada ? 'A equipe cumpriu a missão.' : `A equipe terminou com ${kitsTexto(missao.kits_equipe)}.`;
   if (missao.liberada) return 'O prêmio já está liberado. Cada novo kit aumenta o valor.';
-  if (!missao.kits_equipe) return `O primeiro kit começa a trilha. São ${campanha.meta_equipe} para habilitar.`;
+  if (!missao.kits_equipe) return `O primeiro kit começa a trilha. São necessários ${campanha.meta_equipe} para habilitar o prêmio.`;
   const porDia = evolucao.necessario_por_dia;
-  return `Com ${kitsTexto(porDia)} por dia a equipe chega aos ${campanha.meta_equipe} até ${diaMes(campanha.fim)}${premio ? ` e libera os ${reais(premio)} que já tem` : ''}.`;
+  return `Com ${kitsTexto(porDia)} por dia, a equipe chega aos ${campanha.meta_equipe} até ${diaMes(campanha.fim)}${premio ? ` e libera os ${reais(premio)} que já tem` : ''}.`;
 }
 
 export function DiaADia({ painel, visual }) {
@@ -65,7 +65,7 @@ export function DiaADia({ painel, visual }) {
         <dl>
           <div><dt>Hoje</dt><dd className="ck-titulo">{inteiro(evolucao.no_dia)}</dd></div>
           <div><dt>Média por dia</dt><dd className="ck-titulo">{decimal(evolucao.media_diaria)}</dd></div>
-          <div><dt>{missao.liberada ? 'Prêmio liberado' : 'Prêmio à espera'}</dt><dd className="ck-titulo">{reais(premio)}</dd></div>
+          <div><dt>{missao.liberada ? 'Prêmio liberado' : 'Prêmio a liberar'}</dt><dd className="ck-titulo">{reais(premio)}</dd></div>
         </dl>
       </div>
       <div className="ck-faixa" ref={faixaRef} tabIndex={0} role="group" aria-label="Kits vendidos em cada dia">
@@ -91,11 +91,92 @@ export function DiaADia({ painel, visual }) {
   );
 }
 
-const PRIMEIROS = 8;
+const TROCA_MS = 3000;
+const BOLINHAS = 7; // cada uma leva a um pedaço da lista
+
+// Os kits numa linha só, que anda um kit a cada 3 segundos. A lista é desenhada duas vezes: ao chegar na segunda
+// metade volta para o mesmo ponto da primeira, sem a pessoa perceber, e assim a volta nunca termina.
+function EsteiraKits({ kits, campo, visual }) {
+  const faixaRef = useRef(null);
+  const ultimaRef = useRef(0); // última troca ou último toque: conta 3 s a partir daí
+  const alvoRef = useRef(null); // para onde a linha está indo: cliques seguidos somam em vez de se perder
+  const [semMovimento] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [parada, setParada] = useState(false); // com o teclado nas bolinhas, a linha espera
+  const [primeiroNaTela, setPrimeiroNaTela] = useState(0);
+  const [naTela, setNaTela] = useState(false);
+  const total = kits.length;
+  const gira = total > BOLINHAS; // com poucos kits a linha fica parada e só rola com o dedo
+
+  const medirPasso = () => {
+    const [primeiro, repetido] = [0, total].map((i) => faixaRef.current.children[i].getBoundingClientRect().left);
+    return (repetido - primeiro) / total;
+  };
+  // destino: recebe o kit que está em primeiro e devolve o que deve ficar em primeiro.
+  const rolar = (destino) => {
+    const faixa = faixaRef.current;
+    if (!faixa) return;
+    const passo = medirPasso();
+    const onde = alvoRef.current ?? Math.round(faixa.scrollLeft / passo);
+    const partida = onde % total;
+    if (partida !== onde) faixa.scrollTo({ left: faixa.scrollLeft + (partida - onde) * passo, behavior: 'instant' });
+    alvoRef.current = destino(partida);
+    faixa.scrollTo({ left: alvoRef.current * passo, behavior: semMovimento ? 'instant' : 'smooth' });
+    ultimaRef.current = performance.now();
+  };
+  const rolarRef = useRef(rolar);
+  useEffect(() => { rolarRef.current = rolar; });
+
+  useEffect(() => {
+    const presenca = new IntersectionObserver(([e]) => setNaTela(e.isIntersecting), { rootMargin: '200px 0px' });
+    presenca.observe(faixaRef.current);
+    return () => presenca.disconnect();
+  }, []);
+
+  useEffect(() => { alvoRef.current = null; faixaRef.current?.scrollTo({ left: 0, behavior: 'instant' }); ultimaRef.current = performance.now(); }, [campo]);
+
+  useEffect(() => {
+    if (!gira || semMovimento || parada || !naTela) return undefined;
+    let espera = 0;
+    ultimaRef.current = performance.now();
+    const conferir = () => {
+      const falta = TROCA_MS - (performance.now() - ultimaRef.current);
+      if (falta <= 0 && !document.hidden) rolarRef.current((kit) => kit + 1);
+      espera = setTimeout(conferir, falta > 0 ? falta : TROCA_MS);
+    };
+    espera = setTimeout(conferir, TROCA_MS);
+    return () => clearTimeout(espera);
+  }, [gira, semMovimento, parada, naTela]);
+
+  // O dedo, a roda ou o fim do movimento valem mais que o destino guardado.
+  const esquecerDestino = () => { alvoRef.current = null; };
+  const marcarToque = () => { esquecerDestino(); ultimaRef.current = performance.now(); };
+  const aoRolar = () => { if (gira) setPrimeiroNaTela(Math.round(faixaRef.current.scrollLeft / medirPasso()) % total); };
+  const inicioDa = (bolinha) => Math.ceil((bolinha * total) / BOLINHAS);
+  const acesa = Math.floor((primeiroNaTela * BOLINHAS) / total);
+  return (
+    <>
+      <ul className="ck-esteira" ref={faixaRef} onPointerDown={marcarToque} onTouchMove={marcarToque} onWheel={marcarToque} onScroll={aoRolar} onScrollEnd={esquecerDestino}>
+        {(gira ? [...kits, ...kits] : kits).map((k, i) => (
+          <li key={i < total ? k.codigo : `${k.codigo}-volta`} aria-hidden={i >= total || undefined}>
+            <h3><span>{k.codigo}</span><span>Kit {k.nome.replace(/\s*\(\d+\)$/, '')}</span></h3>
+            <img src={visual.imagemKit(k.codigo)} alt="" width="640" height="640" loading={naTela ? 'eager' : 'lazy'} />
+            <p>{inteiro(k[campo])} {k[campo] === 1 ? 'vendido' : 'vendidos'}</p>
+          </li>
+        ))}
+      </ul>
+      {gira && (
+        <div className="ck-bolinhas" role="group" aria-label="Partes da lista de kits" onFocus={(e) => setParada(e.target.matches(':focus-visible'))} onKeyDown={() => setParada(true)} onBlur={() => setParada(false)}>
+          {Array.from({ length: BOLINHAS }, (_, i) => (
+            <button key={i} type="button" aria-label={`Ir para a parte ${i + 1} de ${BOLINHAS}`} aria-current={i === acesa || undefined} onClick={() => rolar(() => inicioDa(i))} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
 
 export function TodosOsKits({ apiUrl, slug, visual, refreshToken }) {
   const [modo, setModo] = useState('geral');
-  const [tudo, setTudo] = useState(false);
   const [estado, setEstado] = useState({ kits: null, erro: '' });
   const [tentativa, setTentativa] = useState(0);
   useEffect(() => {
@@ -107,7 +188,6 @@ export function TodosOsKits({ apiUrl, slug, visual, refreshToken }) {
   }, [apiUrl, slug, refreshToken, tentativa]);
   const campo = modo === 'diario' ? 'kits_dia' : 'kits_total';
   const ordenados = [...(estado.kits || [])].sort((a, b) => b[campo] - a[campo] || b.kits_total - a.kits_total);
-  const visiveis = tudo ? ordenados : ordenados.slice(0, PRIMEIROS);
   const soma = ordenados.reduce((s, k) => s + k[campo], 0);
   return (
     <section className="ck-giro">
@@ -120,18 +200,7 @@ export function TodosOsKits({ apiUrl, slug, visual, refreshToken }) {
       </header>
       {estado.erro && !estado.kits ? (
         <div className="ck-aviso ck-aviso-claro" role="alert"><p>{estado.erro}</p><button type="button" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</button></div>
-      ) : (
-        <ul className="ck-grade">
-          {visiveis.map((k) => (
-            <li key={k.codigo}>
-              <h3><span>{k.codigo}</span><span>Kit {k.nome}</span></h3>
-              <img src={visual.imagemKit(k.codigo)} alt="" width="640" height="640" loading="lazy" />
-              <p>{inteiro(k[campo])} {k[campo] === 1 ? 'vendido' : 'vendidos'}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-      {ordenados.length > PRIMEIROS && <button type="button" className="ck-ver-mais" onClick={() => setTudo((v) => !v)}>{tudo ? 'Mostrar só os mais vendidos' : `Ver os ${ordenados.length} kits`}</button>}
+      ) : ordenados.length > 0 && <EsteiraKits kits={ordenados} campo={campo} visual={visual} />}
     </section>
   );
 }

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Download, Eye, EyeOff } from 'lucide-react';
 import { gerarPlanilhaRelatorio } from '../relatorios/planilhaRelatorio';
-import { baixarArquivo, dataCompleta, diaMes, inteiro, kitsTexto, mensagemErro, momento, nomeProprio, semAcento } from './comum';
+import { baixarArquivo, dataCompleta, diaMes, inteiro, kitsTexto, mensagemErro, momento, nomeProprio, plural, semAcento } from './comum';
 import { Esqueleto, Falha, Janela } from './Partes';
 
 const MOTIVOS = {
@@ -38,13 +38,13 @@ function Liberacao({ apiUrl, slug, liberada, aoMudar }) {
         <Icone size={22} className={liberada ? 'text-[#16703a]' : 'text-[#7a4d02]'} aria-hidden="true" />
         <div className="min-w-0 flex-[1_1_220px]">
           <h3 className="text-[15px] font-bold">{liberada ? 'A campanha está no ar' : 'Só você está vendo a campanha'}</h3>
-          <p className="text-sm text-[#3d5a5d]">{liberada ? 'Veem: coordenação, gestores de unidade e donos de estrutura. Conta de consultor não vê.' : 'Confira os números antes de abrir para a coordenação, os gestores e os donos de estrutura.'}</p>
+          <p className="text-sm text-[#3d5a5d]">{liberada ? 'A coordenação, os gestores de unidade e os donos de estrutura já veem a campanha. As contas de consultor, não.' : 'Confira os números antes de abrir para a coordenação, os gestores e os donos de estrutura.'}</p>
         </div>
         {!confirmar && <button type="button" onClick={() => setConfirmar(true)} className={`h-11 rounded-xl px-4 text-sm font-semibold ${liberada ? 'border border-[#b9d8c4] bg-white text-[#16703a]' : 'bg-[#0f6b45] text-white hover:bg-[#0b5336]'}`}>{liberada ? 'Fechar a campanha' : 'Liberar a campanha'}</button>}
       </div>
       {confirmar && (
         <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-black/10 pt-3">
-          <p className="flex-1 text-sm font-medium">{liberada ? 'A campanha some do DASH de todos, menos do seu. Fechar?' : 'Coordenação, gestores de unidade e donos de estrutura passam a ver a campanha agora. Liberar?'}</p>
+          <p className="flex-1 text-sm font-medium">{liberada ? 'A campanha vai sumir do DASH de todos, menos do seu. Deseja fechar?' : 'A coordenação, os gestores de unidade e os donos de estrutura vão ver a campanha agora. Deseja liberar?'}</p>
           <button type="button" onClick={() => setConfirmar(false)} className="h-11 rounded-xl px-3 text-sm font-semibold text-[#526d70]">Voltar</button>
           <button type="button" disabled={estado.enviando} onClick={gravar} className="h-11 rounded-xl bg-[#712231] px-4 text-sm font-semibold text-white disabled:opacity-50">{estado.enviando ? 'Gravando...' : liberada ? 'Fechar a campanha' : 'Liberar a campanha'}</button>
         </div>
@@ -156,14 +156,14 @@ export default function Gestao({ apiUrl, slug, painel, usuario, aoFechar, aoMuda
             />
             <Bloco
               titulo="Vendas para revendedoras de outra equipe"
-              apoio="Contam para a equipe da revendedora e não geram prêmio para quem vendeu."
-              vazio="Nenhuma venda assim."
+              apoio={campanha.credito === 'finalizador' ? 'Contam para quem finalizou a venda e para a equipe dessa pessoa.' : 'Contam para a equipe da revendedora e não geram prêmio para quem vendeu.'}
+              vazio="Nenhuma venda desse tipo."
               linhas={c.vendas_para_outra_equipe}
               desenhar={(l) => <Linha key={`${l.id}|${l.equipe_pedido}`} titulo={nomeProprio(l.nome)} apoio={`${l.equipe_consultor} vendeu para ${l.equipe_pedido}`} valor={kitsTexto(l.kits)} />}
             />
             <Bloco
               titulo="Vendas de quem não está na lista de consultores"
-              apoio="Contam para os kits da equipe, mas não geram prêmio para ninguém."
+              apoio="Contam para a equipe da revendedora, mas não geram prêmio, porque quem vendeu não está no cadastro."
               vazio="Todos os vendedores estão na lista."
               linhas={c.sem_cadastro}
               desenhar={(l) => <Linha key={`${l.id}|${l.equipe}`} titulo={nomeProprio(l.nome)} apoio={`${l.equipe}, código ${l.id}`} valor={kitsTexto(l.kits)} />}
@@ -178,7 +178,7 @@ export default function Gestao({ apiUrl, slug, painel, usuario, aoFechar, aoMuda
               titulo="Últimos envios da base de kits"
               vazio="Nenhum envio ainda. O robô envia de 2 em 2 horas."
               linhas={estado.envios}
-              desenhar={(l) => <Linha key={l.id} titulo={momento(l.criado_em)} apoio={`${inteiro(l.linhas)} linhas, por ${nomeProprio(l.usuario_nome)}`} valor={kitsTexto(l.kits)} />}
+              desenhar={(l) => <Linha key={l.id} titulo={momento(l.criado_em)} apoio={`${inteiro(l.linhas)} ${plural(l.linhas, 'linha')}, por ${nomeProprio(l.usuario_nome)}`} valor={kitsTexto(l.kits)} />}
             />
           </>
         )}

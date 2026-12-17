@@ -2,7 +2,7 @@
 // Tudo é medido pela largura do próprio quadro (unidade cqw no CSS), então a arte mantém a proporção
 // em qualquer tela. No celular os mesmos elementos viram uma coluna.
 import { Check, ChevronDown, CircleHelp, Lock } from 'lucide-react';
-import { diaMes, inteiro, kitsTexto, useContagemRegressiva } from './comum';
+import { diaMes, inteiro, kitsTexto, plural, useContagemRegressiva } from './comum';
 import Neve from './Neve';
 
 function Contagem({ painel, recebidoEm }) {
@@ -13,8 +13,8 @@ function Contagem({ painel, recebidoEm }) {
   return (
     <div>
       <p className="ck-termina">{antes ? 'Começa em' : 'Termina em'}</p>
-      <div className="ck-relogio" role="timer" aria-label={`${antes ? 'Começa' : 'Termina'} em ${dias} dias, ${horas} horas e ${minutos} minutos`}>
-        {[[dias, 'dias'], [horas, 'horas'], [minutos, 'min']].map(([valor, nome]) => (
+      <div className="ck-relogio" role="timer" aria-label={`${antes ? 'Começa' : 'Termina'} em ${dias} ${plural(dias, 'dia')}, ${horas} ${plural(horas, 'hora')} e ${minutos} ${plural(minutos, 'minuto')}`}>
+        {[[dias, plural(dias, 'dia')], [horas, plural(horas, 'hora')], [minutos, 'min']].map(([valor, nome]) => (
           <span key={nome} aria-hidden="true"><b className="ck-titulo">{String(valor).padStart(2, '0')}</b>{nome}</span>
         ))}
       </div>
@@ -97,7 +97,7 @@ export default function Topo({ painel, visual, recebidoEm, aoEscolherEquipe, aoA
         <p className="ck-placar-kits">{missao.liberada ? `${kitsTexto(missao.kits_equipe)} da equipe` : `${inteiro(missao.kits_equipe)}/${meta} kits da equipe`}</p>
         {missao.liberada
           ? <button type="button" onClick={aoRever}>Missão cumprida em {diaMes(missao.liberada_em)}</button>
-          : <p>{estado === 'encerrada' ? `Faltaram ${kitsTexto(missao.faltam)} para habilitar a campanha` : `${missao.faltam === 1 ? 'Falta' : 'Faltam'} ${kitsTexto(missao.faltam)} para habilitar a campanha`}</p>}
+          : <p>{estado === 'encerrada' ? `${missao.faltam === 1 ? 'Faltou' : 'Faltaram'} ${kitsTexto(missao.faltam)} para habilitar a campanha` : `${missao.faltam === 1 ? 'Falta' : 'Faltam'} ${kitsTexto(missao.faltam)} para habilitar a campanha`}</p>}
       </div>
     </section>
   );

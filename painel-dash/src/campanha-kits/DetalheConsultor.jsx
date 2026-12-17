@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { CircleCheck } from 'lucide-react';
-import { diaMes, inteiro, kitsTexto, mensagemErro, nomeProprio, reais } from './comum';
+import { diaMes, inteiro, kitsTexto, mensagemErro, nomeProprio, oOuA, reais } from './comum';
 import { Barra, Esqueleto, Falha, Janela } from './Partes';
 import { visualCampanha } from './configCampanhas';
 
@@ -98,7 +98,7 @@ export default function DetalheConsultor({ apiUrl, slug, painel, consultor, aoFe
             {[
               ['Kits na campanha', inteiro(dados.kits_total)],
               ['Prêmio', reais(dados.premio.acumulado_centavos)],
-              [dados.premio.liberada ? 'Liberado' : 'Esperando os 50', reais(dados.premio.liberada ? dados.premio.liberado_centavos : dados.premio.bloqueado_centavos)],
+              [dados.premio.liberada ? 'Liberado' : 'Aguardando os 50', reais(dados.premio.liberada ? dados.premio.liberado_centavos : dados.premio.bloqueado_centavos)],
               ['Pago', reais(dados.premio.pago_centavos)],
             ].map(([rotulo, valor]) => (
               <div key={rotulo}>
@@ -108,8 +108,8 @@ export default function DetalheConsultor({ apiUrl, slug, painel, consultor, aoFe
             ))}
           </dl>
           <p className="text-sm leading-relaxed text-[#526d70]">
-            {dados.equipe_nome} tem {kitsTexto(dados.equipe_kits)}{dados.equipe_faltam ? ` e precisa de mais ${inteiro(dados.equipe_faltam)} para desbloquear a premiação.` : ' e já desbloqueou a premiação.'}
-            {dados.kits_outra_equipe > 0 && ` Além destes, ${kitsTexto(dados.kits_outra_equipe)} foram para revendedoras de outras equipes e não entram no prêmio.`}
+            {oOuA(dados.equipe_nome)} tem {kitsTexto(dados.equipe_kits)}{dados.equipe_faltam ? ` e precisa de mais ${inteiro(dados.equipe_faltam)} para desbloquear a premiação.` : ' e já desbloqueou a premiação.'}
+            {dados.kits_outra_equipe > 0 && ` Além destes, ${kitsTexto(dados.kits_outra_equipe)} ${dados.kits_outra_equipe === 1 ? 'foi vendido para revendedora de outra equipe e não entra' : 'foram vendidos para revendedoras de outras equipes e não entram'} no prêmio.`}
           </p>
           <section>
             <h3 className="mb-2 text-[15px] font-bold">Kits por dia</h3>

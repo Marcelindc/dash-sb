@@ -101,7 +101,7 @@ export default function Ranking({ painel, apiUrl, slug, visual, refreshToken, op
       const tom = !l.kits_total ? 'vazio' : l.liberada ? 'bom' : 'medio';
       return {
         chave: l.id, posicao: l.posicao, nome: nomeCurto(l.nome), nomeInteiro: nomeProprio(l.nome), apoio: acesso.equipes.length > 1 ? l.equipe_nome : '', linha: l,
-        colunas: [{ id: 'kits', texto: `${inteiro(kits)} ${kits === 1 ? 'kit' : 'kits'}`, tom: kits ? 'claro' : 'vazio' }, mudou, { id: 'premio', texto: reais(l.acumulado_centavos), tom, dica: !l.kits_total ? '' : l.liberada ? 'Prêmio liberado' : 'Libera com 50 kits da equipe' }],
+        colunas: [{ id: 'kits', texto: `${inteiro(kits)} ${kits === 1 ? 'kit' : 'kits'}`, tom: kits ? 'claro' : 'vazio' }, mudou, { id: 'premio', texto: reais(l.acumulado_centavos), tom, dica: !l.kits_total ? '' : l.liberada ? 'Prêmio liberado' : `Será liberado quando a equipe chegar a ${campanha.meta_equipe} kits` }],
       };
     }
     const pct = porcento(l, campanha.meta_equipe);
@@ -157,7 +157,7 @@ export default function Ranking({ painel, apiUrl, slug, visual, refreshToken, op
             ))}
           </ol>
           {prontas.length > 10 && <button type="button" className="ck-ver-todas" aria-expanded={inteira} onClick={() => setInteira((v) => !v)}>{inteira ? 'Mostrar só os 10 primeiros' : deConsultores ? `Ver os ${prontas.length} consultores` : `Ver as ${prontas.length} equipes`}</button>}
-          {deConsultores && <p className="ck-legenda"><i className="ck-tom-bom" />prêmio liberado <i className="ck-tom-medio" />esperando os {campanha.meta_equipe} kits</p>}
+          {deConsultores && <p className="ck-legenda"><i className="ck-tom-bom" />prêmio liberado <i className="ck-tom-medio" />aguardando os {campanha.meta_equipe} kits</p>}
         </>
       )}
     </section>

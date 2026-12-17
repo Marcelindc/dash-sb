@@ -9,6 +9,7 @@ export const decimal = (v, casas = 1) => Number(v || 0).toLocaleString('pt-BR', 
 // Dinheiro chega em centavos (número inteiro); a divisão só acontece na hora de escrever.
 export const reais = (centavos) => (Math.round(Number(centavos || 0)) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 export const kitsTexto = (n) => `${inteiro(n)} ${Number(n) === 1 ? 'kit' : 'kits'}`;
+export const plural = (n, palavra) => (Number(n) === 1 ? palavra : `${palavra}s`);
 export const ordinal = (n) => (n ? `${n}º` : '–');
 
 // Data "AAAA-MM-DD" é um dia do calendário, não um instante: montada ao meio-dia para o fuso não mudar o dia.
@@ -100,6 +101,8 @@ export function useJanela(ref, aoFechar) {
   }, [ref]);
 }
 
+// "O ER Vitória", "A Equipe Gisele".
+export const oOuA = (nome) => `${nome.startsWith('ER ') ? 'O' : 'A'} ${nome}`;
 // "do ER Vitória", "da Equipe Gisele".
 export const doOuDa = (nome) => `${nome.startsWith('ER ') ? 'do' : 'da'} ${nome}`;
 

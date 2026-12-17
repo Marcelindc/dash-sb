@@ -167,13 +167,18 @@
 .ck-faixas-valor span { flex-basis: 0; border-top: 2px solid rgba(255, 197, 46, .65); padding-top: 6px; text-align: center; font-size: 13px; font-weight: 700; color: #ffd97a; }
 
 /* ---------- giro dos 41 kits ---------- */
-.ck-giro { padding: clamp(8px, 1vw, 16px) 4px 8px; }
-.ck-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 16px; margin-top: 24px; }
-.ck-grade li { display: flex; flex-direction: column; font-weight: 700; text-transform: uppercase; color: var(--escuro); }
-.ck-grade img { width: 100%; aspect-ratio: 1; height: auto; border-radius: 5px; background: #1e7a43; }
-.ck-grade h3 { display: flex; align-items: flex-end; gap: clamp(14px, 2.6vw, 44px); margin-top: auto; padding: 0 8px 8px; font-size: clamp(13px, 1.05vw, 17px); line-height: 1.25; font-weight: 700; }
-.ck-grade p { padding: 10px 0 0; font-size: clamp(13px, 1.05vw, 17px); font-variant-numeric: tabular-nums; }
-.ck-ver-mais { display: block; min-height: 44px; margin: 30px auto 0; padding: 0 22px; border-radius: 99px; background: #0f312d; color: #fff; font-size: 14px; font-weight: 700; }
+.ck-giro { min-width: 0; padding: clamp(8px, 1vw, 16px) 4px 8px; }
+.ck-esteira { --por-tela: 4; --vao: 16px; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--por-tela) - 1) * var(--vao)) / var(--por-tela)); gap: var(--vao); margin-top: 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.ck-esteira::-webkit-scrollbar { display: none; }
+.ck-esteira li { scroll-snap-align: start; display: flex; flex-direction: column; font-weight: 700; text-transform: uppercase; color: var(--escuro); }
+.ck-esteira img { width: 100%; aspect-ratio: 1; height: auto; border-radius: 5px; background: #1e7a43; }
+.ck-esteira h3 { display: flex; align-items: flex-end; gap: clamp(14px, 2.6vw, 44px); margin-top: auto; padding: 0 8px 8px; font-size: clamp(13px, 1.05vw, 17px); line-height: 1.25; font-weight: 700; }
+.ck-esteira p { padding: 10px 0 0; font-size: clamp(13px, 1.05vw, 17px); font-variant-numeric: tabular-nums; }
+.ck-bolinhas { display: flex; justify-content: center; margin-top: 16px; }
+.ck-bolinhas button { display: grid; place-items: center; width: 24px; height: 28px; border-radius: 99px; }
+.ck-bolinhas button::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: #c8d1db; transition: background .25s; }
+.ck-bolinhas button:hover::before { background: #9fb3b9; }
+.ck-bolinhas button[aria-current]::before { background: #078186; }
 
 /* ---------- janelas ---------- */
 .ck-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 14px; background: #0f6b45; color: #fff; font-size: 14px; font-weight: 700; }
@@ -201,7 +206,7 @@
 .ck-cumprida-fundo { position: absolute; inset: 0 0 1.6cqw; overflow: hidden; border-radius: 5.4cqw; background: linear-gradient(135deg, #248a55, #10563f 48%, #0b3b38); box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
 .ck-cumprida-fundo img { position: absolute; top: -3cqw; width: 45cqw; opacity: .85; }
 .ck-cumprida-fundo img:first-child { left: 3cqw; }
-.ck-cumprida-fundo img:last-child { right: 0; }
+.ck-cumprida-fundo img:last-child { right: 0; -webkit-mask-image: linear-gradient(#000 66%, transparent 84%); mask-image: linear-gradient(#000 66%, transparent 84%); }
 .ck-cumprida-mascotes { position: absolute; left: -2.5cqw; bottom: 0; width: 61cqw; }
 .ck-cumprida-kits { position: absolute; right: -1.5cqw; bottom: .8cqw; width: 58cqw; }
 .ck-cumprida-texto { position: absolute; left: 50cqw; right: 4.5cqw; top: 55cqw; color: #fff; font-size: max(3.1cqw, 12.5px); line-height: 1.42; }
@@ -238,7 +243,7 @@
   .ck-lista-curta .ck-linha:nth-child(n + 11):not([data-minha]) { display: none; }
   .ck-ranking .ck-ver-todas { display: block; }
   .ck-kits h3 { font-size: 13.5px; }
-  .ck-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ck-esteira { --por-tela: 3; }
 }
 @media (max-width: 860px) {
   .ck-kits { grid-template-columns: 1fr; gap: 4px; margin-top: 14px; }
@@ -249,8 +254,8 @@
   .ck-dias { grid-template-columns: minmax(0, 1fr); }
   .ck-dias .ck-enfeite { width: 104px; right: -8px; }
   .ck-faixa ol, .ck-faixas-valor { min-width: 620px; }
-  .ck-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
-  .ck-grade h3 { flex-direction: column; align-items: flex-start; gap: 0; padding-inline: 0; }
+  .ck-esteira { --por-tela: 2; --vao: 12px; }
+  .ck-esteira h3 { flex-direction: column; align-items: flex-start; gap: 0; padding-inline: 0; }
 }
 /* Celular: o quadro vira uma coluna, com a vila ao fundo e a trilha deitada na neve. */
 @media (max-width: 700px) {

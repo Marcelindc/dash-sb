@@ -13,15 +13,15 @@ export function Regras({ campanha, aoFechar }) {
     <Janela titulo="Como funciona?" aoFechar={aoFechar} largura="sm:max-w-lg">
       <ol className="ck-regras">
         <li><b className="ck-titulo">1</b><p><strong>Venda os 5 kits da missão.</strong> {campanha.kits.map((k) => k.nome).join(', ').replace(/, ([^,]*)$/, ' e $1')}.</p></li>
-        <li><b className="ck-titulo">2</b><p><strong>Junte {campanha.meta_equipe} kits com a sua equipe.</strong> Vale a soma dos cinco. Com {campanha.meta_equipe}, o prêmio de todos é liberado, inclusive o das vendas que já foram feitas.</p></li>
-        <li><b className="ck-titulo">3</b><p><strong>Receba por kit vendido.</strong> Não tem limite: quanto mais kits, maior o prêmio.</p></li>
+        <li><b className="ck-titulo">2</b><p><strong>Junte {campanha.meta_equipe} kits com a sua equipe.</strong> Vale a soma dos cinco. Com {campanha.meta_equipe}, o prêmio de todos é liberado, inclusive o das vendas já feitas.</p></li>
+        <li><b className="ck-titulo">3</b><p><strong>Receba por kit vendido.</strong> Não há limite: quanto mais kits, maior o prêmio.</p></li>
       </ol>
       <div className="ck-valores">
         {[primeira, segunda].filter(Boolean).map((f) => (
           <p key={f.inicio}><b className="ck-titulo">{reais(f.centavos)}</b>por kit, de {diaMes(f.inicio)} a {diaMes(f.fim)}</p>
         ))}
       </div>
-      <p className="ck-miudo">Conta o kit vendido por uma pessoa da equipe. Pedido feito pelo aplicativo não entra, e pedido cancelado sai da conta.</p>
+      <p className="ck-miudo">{campanha.credito === 'finalizador' ? 'O kit conta para quem finalizou a venda e para a equipe dessa pessoa, mesmo quando a revendedora é de outra equipe.' : 'O kit conta para a equipe da revendedora que comprou.'} Pedidos feitos pelo aplicativo não entram, e pedidos cancelados saem da conta.</p>
     </Janela>
   );
 }
@@ -83,7 +83,7 @@ export function MissaoCumprida({ visual, missao, aoFechar }) {
         <div className="ck-cumprida-texto">
           <p>{missao.nome}</p>
           <h2 id="ck-festa-titulo" className="ck-titulo">Missão cumprida!</h2>
-          <p>Sua equipe desbloqueou a <strong>premiação de Natal!</strong> Corra! Quanto mais kits venderem, mais dinheiro no bolso de vocês!</p>
+          <p>Sua equipe desbloqueou a <strong>premiação de Natal!</strong> Corram! Quanto mais kits vocês venderem, mais dinheiro no bolso!</p>
         </div>
         <button type="button" onClick={aoFechar} aria-label="Fechar"><X aria-hidden="true" /></button>
       </div>
