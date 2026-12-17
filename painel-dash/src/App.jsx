@@ -26,6 +26,7 @@ import { colunaExtra, criarCasador, dadosDoDia, definicaoIaf, definicaoValorMeta
 import EstruturasDoDia from './cards/EstruturasDoDia';
 import { nomeDiaSemMeta } from './cards/diaSemMeta';
 import CadastroEstruturasPorCodigo from './cadastro/CadastroEstruturasPorCodigo';
+import { CAMPANHA_KITS_ATIVA, visualCampanha } from './campanha-kits/configCampanhas';
 
 import './dashboard-refinado.css';
 
@@ -34,6 +35,9 @@ const CelebracaoMeta = React.lazy(() => import('./celebracao/CelebracaoMeta'));
 // Avisos da Campanha Incentivo 2026 (indicador atingido, quase lá, caiu): também só baixa quando houver.
 const AvisosCampanha2026 = React.lazy(() => import('./campanha/AvisosCampanha2026'));
 const CampanhaEmBreve = React.lazy(() => import('./campanha/CampanhaEmBreve'));
+// Campanha de kits (Missão de Natal SB, dez/2026): baixa só quando a tela é aberta.
+const TelaCampanhaKits = React.lazy(() => import('./campanha-kits/TelaCampanhaKits'));
+const VISUAL_CAMPANHA_KITS = visualCampanha(CAMPANHA_KITS_ATIVA);
 // Vídeo-anúncio do canal VD (1x por dia) e o resultado dele no Painel ADM: só baixam quando usados.
 const AnuncioVideoVD = React.lazy(() => import('./anuncio/AnuncioVideoVD'));
 const ComunicadoTela = React.lazy(() => import('./anuncio/ComunicadoTela'));
@@ -760,10 +764,11 @@ const obterNomeAba = (nome) => ({
   ADM: 'Painel ADM',
   Solicitações: 'Solicitações',
   CampanhaIncentivo2026: 'Campanha Incentivo 2026',
+  CampanhaKits: VISUAL_CAMPANHA_KITS.nomeMenu,
 }[nome] || nome);
 
 
-const ABAS_SISTEMA = ['Dashboard', 'AcompanhamentoVD', 'PrimeiroPedidoCaptacao', 'Metas', 'Adições', 'N1', 'N2', 'N3', 'Ranking', 'Comparativo', 'VendasCidades', 'Ações', 'Tutoriais', 'Histórico', 'Revendedores', 'Rotas', 'Cadastro', 'Base', 'Loja', 'LojaVisaoGeral', 'LojaCadastro', 'LojaUnidades', 'LojaConsultoras', 'LojaRanking', 'ADM', 'Configurações', 'Perfil', 'Solicitações', 'CampanhaIncentivo2026'];
+const ABAS_SISTEMA = ['Dashboard', 'AcompanhamentoVD', 'PrimeiroPedidoCaptacao', 'Metas', 'Adições', 'N1', 'N2', 'N3', 'Ranking', 'Comparativo', 'VendasCidades', 'Ações', 'Tutoriais', 'Histórico', 'Revendedores', 'Rotas', 'Cadastro', 'Base', 'Loja', 'LojaVisaoGeral', 'LojaCadastro', 'LojaUnidades', 'LojaConsultoras', 'LojaRanking', 'ADM', 'Configurações', 'Perfil', 'Solicitações', 'CampanhaIncentivo2026', 'CampanhaKits'];
 const PERFIS_SISTEMA = ['admin', 'gestor', 'visualizador', 'consultor'];
 
 const normalizarPermissoesSistema = (permissoes = {}) => {
@@ -5270,6 +5275,10 @@ export default function App() {
   // cada um no seu nível (total, unidade ou consultor).
   const [acessoCampanha2026, setAcessoCampanha2026] = useState({ carregado: false, dados: null });
   const [liberandoCampanha2026, setLiberandoCampanha2026] = useState(false);
+  // Campanha de kits (Missão de Natal SB): quem vê e até onde vê é o servidor que diz.
+  const [acessoCampanhaKits, setAcessoCampanhaKits] = useState({ carregado: false, dados: null });
+  const [campanhaKitsRefreshToken, setCampanhaKitsRefreshToken] = useState(0);
+  const [parteAcoes, setParteAcoes] = useState('campanha');
   const [abaCampanhaIncentivo, setAbaCampanhaIncentivo] = useState('visao');
   const [adicoesRefreshToken, setAdicoesRefreshToken] = useState(0);
   // "Atualizar" da barra de cima também recalcula o Resultado Individual da campanha; e o horário dele vai ao lado das abas.
@@ -5877,9 +5886,13 @@ export default function App() {
     if (!usuarioLogado) return;
 
     if (modoCampanha) {
-      if (!['CampanhaIncentivo2026', 'Perfil'].includes(telaAtual)) {
+      const telasCampanha = ['CampanhaIncentivo2026', 'Perfil', ...(podeVerCampanhaKits || !acessoCampanhaKits.carregado ? ['CampanhaKits'] : [])];
+      if (!telasCampanha.includes(telaAtual)) {
         setTelaAtual('CampanhaIncentivo2026');
         gravarStorageUsuario(TELA_ATUAL_STORAGE_KEY, 'CampanhaIncentivo2026');
+      } else {
+        // Sem isto o F5 (inclusive o automático de versão nova) devolvia o consultor para a outra campanha.
+        gravarStorageUsuario(TELA_ATUAL_STORAGE_KEY, telaAtual);
       }
       return;
     }
@@ -5888,6 +5901,13 @@ export default function App() {
       setCanalAtual('VD');
       setTelaAtual('Dashboard');
       gravarStorageUsuario(TELA_ATUAL_STORAGE_KEY, 'Dashboard');
+      return;
+    }
+
+    if (telaAtual === 'CampanhaKits' && !podeVerCampanhaKits) {
+      if (!acessoCampanhaKits.carregado) return;
+      setCanalAtual('VD');
+      setTelaAtual(modoGerenteVD ? 'AcompanhamentoVD' : 'Dashboard');
       return;
     }
 
@@ -5903,6 +5923,7 @@ export default function App() {
       'Solicitações',
       'Perfil',
       ...((podeAcessarCampanhaIncentivo2026 || campanhaEmBreve2026) ? ['CampanhaIncentivo2026'] : []),
+      'CampanhaKits',
     ].includes(telaAtual)) {
       setCanalAtual('VD');
       setMenuLojaExpandido(false);
@@ -5925,7 +5946,7 @@ export default function App() {
       gravarStorageUsuario(TELA_ATUAL_STORAGE_KEY, telaAtual);
       registrarUsoTela(telaAtual);
     }
-  }, [usuarioLogado, telaAtual, permissoesAtivas, acessoCampanha2026]);
+  }, [usuarioLogado, telaAtual, permissoesAtivas, acessoCampanha2026, acessoCampanhaKits]);
 
   useEffect(() => {
     if (!usuarioLogado?.id && !usuarioLogado?.email) return undefined;
@@ -5936,6 +5957,18 @@ export default function App() {
       .catch(() => { if (ativo) setAcessoCampanha2026({ carregado: true, dados: null }); });
     return () => { ativo = false; };
   }, [usuarioLogado?.id, usuarioLogado?.email]);
+
+  const carregarAcessoCampanhaKits = () => axios.get(`${API_URL}/campanha-kits/${CAMPANHA_KITS_ATIVA}/acesso`, { params: { _t: Date.now() } })
+    .then((r) => setAcessoCampanhaKits({ carregado: true, dados: r.data || null }))
+    .catch(() => setAcessoCampanhaKits((atual) => ({ ...atual, carregado: true })));
+  useEffect(() => {
+    if (!usuarioLogado?.id) return undefined;
+    let ativo = true;
+    axios.get(`${API_URL}/campanha-kits/${CAMPANHA_KITS_ATIVA}/acesso`, { params: { _t: Date.now() } })
+      .then((r) => { if (ativo) setAcessoCampanhaKits({ carregado: true, dados: r.data || null }); })
+      .catch(() => { if (ativo) setAcessoCampanhaKits({ carregado: true, dados: null }); });
+    return () => { ativo = false; };
+  }, [usuarioLogado?.id]);
 
   // 01/12/2026: pede o acesso de novo (fim do contador da reabertura e botão Atualizar).
   // Se a chamada falhar, mantém o que já havia (não some a tela do contador).
@@ -6264,6 +6297,9 @@ export default function App() {
   // Consultor da campanha (ER, LOJA...): entra no DASH só para ver a Campanha Incentivo 2026.
   const modoCampanha = perfilUsuarioAtual === 'campanha';
   const podeAcessarCampanhaIncentivo2026 = donoCampanhaIncentivo2026 || Boolean(acessoCampanha2026.dados?.pode_ver);
+  const podeVerCampanhaKits = Boolean(acessoCampanhaKits.dados?.pode_ver);
+  // Aberta pelo menu ou dentro da aba Ações.
+  const campanhaKitsNaTela = podeVerCampanhaKits && (telaAtual === 'CampanhaKits' || (telaAtual === 'Ações' && parteAcoes === 'campanha'));
   // 01/12/2026: campanha fechada com reabertura marcada → quem vai vê-la ao abrir vê o contador (CampanhaEmBreve).
   const campanhaEmBreve2026 = !podeAcessarCampanhaIncentivo2026 && Boolean(acessoCampanha2026.dados?.reabre_em);
   const reaberturaCampanha2026 = (() => {
@@ -6454,6 +6490,7 @@ export default function App() {
         return false;
       }
     }
+    if (tela === 'CampanhaKits') return podeVerCampanhaKits;
     if (modoCampanha) return tela === 'CampanhaIncentivo2026' || tela === 'Perfil';
     if (tela === 'CampanhaIncentivo2026') return podeAcessarCampanhaIncentivo2026 || campanhaEmBreve2026;
     if (tela === 'Solicitações') return true;
@@ -10843,6 +10880,9 @@ const carregarRevendedores = async (_filtros = filtrosAtivos, _forcarAtualizacao
 
   const carregarTelaAtual = async (filtros = filtrosAtivos, forcarAtualizacao = false) => {
     if (!usuarioLogado) return;
+    // A campanha de kits busca os próprios dados ao abrir; aqui só o "Atualizar" (manual ou automático).
+    if (campanhaKitsNaTela && forcarAtualizacao) setCampanhaKitsRefreshToken((valor) => valor + 1);
+    if (telaAtual === 'CampanhaKits') return undefined;
     if (modoCampanha && telaAtual !== 'CampanhaIncentivo2026') return;
 
     if (telaAtual === 'CampanhaIncentivo2026') {
@@ -10901,6 +10941,7 @@ const carregarRevendedores = async (_filtros = filtrosAtivos, _forcarAtualizacao
   const areaAtualizacaoAutomatica = !usuarioLogado ? ''
     : telaEhLoja(telaAtual) ? 'loja'
       : telaAtual === 'CampanhaIncentivo2026' ? 'ambos'
+        : campanhaKitsNaTela ? 'kits'
         : TELAS_ATUALIZACAO_AUTOMATICA_VD.has(telaAtual) ? 'vd' : '';
   useAtualizarComBaseNova({
     ativo: Boolean(usuarioLogado?.id),
@@ -11190,7 +11231,7 @@ const carregarRevendedores = async (_filtros = filtrosAtivos, _forcarAtualizacao
     const cicloTela = telaEhLoja(telaAtual)
       ? (cicloSelecionadoLoja || cicloLoja || '')
       : (cicloSelecionadoVD || filtrosAtivos?.ciclo || '');
-    if (telaAtual !== 'CampanhaIncentivo2026' && !telaEhLoja(telaAtual) && !cicloTela) return;
+    if (!['CampanhaIncentivo2026', 'CampanhaKits'].includes(telaAtual) && !telaEhLoja(telaAtual) && !cicloTela) return;
     const usuarioChaveTela = String(
       usuarioLogado?.id || usuarioLogado?.email || usuarioLogado?.nome || 'usuario'
     ).trim();
@@ -22460,7 +22501,26 @@ const enviarArquivo = async (tipo) => {
     );
   };
 
+  const renderCampanhaKits = () => (
+    <React.Suspense fallback={<div className="h-64 rounded-[22px] bg-[#e9f0f1] animate-pulse" aria-label="Carregando a campanha" />}>
+      <TelaCampanhaKits apiUrl={API_URL} usuario={usuarioLogado?.nome || ''} refreshToken={campanhaKitsRefreshToken} aoMudarAcesso={carregarAcessoCampanhaKits} />
+    </React.Suspense>
+  );
+
+  // Ações: a campanha de kits (para quem participa) e as ações do ciclo, uma de cada vez.
+  const renderTelaAcoes = () => (!podeVerCampanhaKits ? renderTelaAcoesCiclo() : (
+    <div className="space-y-4">
+      <div role="group" aria-label="O que ver em Ações" className="flex w-full rounded-xl bg-[#eaf1f2] p-1 sm:w-fit">
+        {[['campanha', VISUAL_CAMPANHA_KITS.nomeMenu], ['ciclo', 'Ações do ciclo']].map(([id, nome]) => (
+          <button key={id} type="button" aria-pressed={parteAcoes === id} onClick={() => setParteAcoes(id)} className={`min-h-10 flex-1 sm:flex-none rounded-lg px-4 text-sm font-semibold whitespace-nowrap ${parteAcoes === id ? 'bg-white text-[#036b70] shadow-sm' : 'text-[#526d70]'}`}>{nome}</button>
+        ))}
+      </div>
+      {parteAcoes === 'campanha' ? renderCampanhaKits() : renderTelaAcoesCiclo()}
+    </div>
+  ));
+
   const renderContent = () => {
+    if (telaAtual === 'CampanhaKits') return podeVerCampanhaKits ? renderCampanhaKits() : null;
     if (telaAtual === 'CampanhaIncentivo2026') return renderTelaCampanhaIncentivo2026();
     if (telaAtual === 'AcompanhamentoVD') return renderTelaAcompanhamentoVD();
     if (telaAtual === 'PrimeiroPedidoCaptacao') return renderTelaPrimeiroPedidoCaptacao();
@@ -22473,7 +22533,7 @@ const enviarArquivo = async (tipo) => {
     if (telaAtual === 'Ranking') return renderTelaRanking();
     if (telaAtual === 'Comparativo') return renderTelaComparativo();
     if (telaAtual === 'VendasCidades') return renderTelaVendasCidades();
-    if (telaAtual === 'Ações') return renderTelaAcoesCiclo();
+    if (telaAtual === 'Ações') return renderTelaAcoes();
     if (telaAtual === 'Tutoriais') return renderTelaTutoriais();
     if (telaAtual === 'Histórico') return renderTelaHistorico();
     if (telaAtual === 'Revendedores') return renderTelaRevendedores();
@@ -22896,6 +22956,25 @@ const enviarArquivo = async (tipo) => {
               </div>
             )}
 
+            {podeVerCampanhaKits && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPainelFiltrosAberto(false);
+                  setTelaAtual('CampanhaKits');
+                  setMenuHamburguerAberto(false);
+                }}
+                className={`w-full rounded-2xl border px-4 py-3 flex items-center gap-3 text-left transition-all ${telaAtual === 'CampanhaKits' ? 'bg-gradient-to-r from-[#06281f] to-[#0f6f63] text-white border-[#0b4a3b] shadow-sm' : 'bg-[#fffaf0] text-[#17393b] border-[#f0dcb0] hover:bg-[#fff5df]'}`}
+              >
+                <img src={VISUAL_CAMPANHA_KITS.icone} alt="" width="272" height="272" className="w-10 h-10 object-contain shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-black text-sm truncate">{VISUAL_CAMPANHA_KITS.nomeMenu}</span>
+                  <span className={`block text-[11px] font-semibold mt-0.5 ${telaAtual === 'CampanhaKits' ? 'text-white/85' : 'text-[#6b5a35]'}`}>{acessoCampanhaKits.dados?.dono && !acessoCampanhaKits.dados?.liberada ? 'Ainda não liberada' : VISUAL_CAMPANHA_KITS.resumoMenu}</span>
+                </span>
+                <ChevronRight size={17} className="shrink-0" />
+              </button>
+            )}
+
             {(podeAcessarCampanhaIncentivo2026 || modoCampanha || campanhaEmBreve2026) && (
               <button
                 type="button"
@@ -23100,6 +23179,11 @@ const enviarArquivo = async (tipo) => {
                       <span className="hidden sm:inline">Campanha Incentivo 2026</span>
                     </span>
                     {donoCampanhaIncentivo2026 && !campanhaIncentivo2026Liberada && <span className="hidden sm:inline text-[8px] font-semibold uppercase tracking-wider bg-[#7c1f31]/10 text-[#7c1f31] px-2 py-0.5 rounded-full">Privada</span>}
+                  </div>
+                ) : campanhaKitsNaTela ? (
+                  <div className="min-w-0 inline-flex items-center gap-2 rounded-full bg-[#fffaf0] border border-[#f0dcb0] px-3 py-1.5 text-[#17393b]">
+                    <img src={VISUAL_CAMPANHA_KITS.icone} alt="" width="272" height="272" className="w-5 h-5 object-contain shrink-0" />
+                    <span className="hidden min-[360px]:inline text-xs font-bold whitespace-nowrap truncate">{VISUAL_CAMPANHA_KITS.nomeMenu}</span>
                   </div>
                 ) : (
                   <div className="relative shrink-0">
@@ -23411,7 +23495,7 @@ const enviarArquivo = async (tipo) => {
             </header>
             <div
               className={
-                telaEhLoja(telaAtual) || [
+                campanhaKitsNaTela ? '' : telaEhLoja(telaAtual) || [
                   'Dashboard',
                   'AcompanhamentoVD',
                   'PrimeiroPedidoCaptacao',

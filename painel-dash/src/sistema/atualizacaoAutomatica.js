@@ -16,6 +16,9 @@ const ESPERA_EXTRA_ATUALIZAR_MS = 60 * 1000;
 const INTERVALO_VERSAO_SITE_MS = 3 * 60 * 1000;
 const PARADO_PARA_RECARREGAR_MS = 2 * 60 * 1000;
 const CHAVE_RECARGA = 'dashSbRecarregadoParaVersao';
+// Bases que interessam a cada área. "kits" = campanha de kits: a base dos kits e a de Pedidos (cancelamentos).
+const BASES_DA_AREA = { vd: ['vd'], loja: ['loja'], ambos: ['vd', 'loja'], kits: ['kits', 'vd'] };
+const basesDa = (area) => BASES_DA_AREA[area] || [];
 
 // Na atualização automática o servidor já limpou o cache dele no envio da base: não precisa
 // mandar recalcular tudo (X-Force-Refresh), o que pesaria com todos atualizando juntos.
@@ -42,18 +45,18 @@ export async function semForcarOServidor(acao) {
 }
 
 /**
- * area: 'vd' | 'loja' | 'ambos' (a área da tela aberta) ou '' (tela sem atualização automática).
+ * area: 'vd' | 'loja' | 'ambos' | 'kits' (a área da tela aberta) ou '' (tela sem atualização automática).
  * atualizar: função que atualiza a tela atual (a mesma do botão "Atualizar").
  */
 export function useAtualizarComBaseNova({ ativo, apiUrl, area, atualizar }) {
   const atualizarRef = useRef(atualizar);
   const areaRef = useRef(area);
-  const versaoVistaRef = useRef(null); // { vd, loja } da última vez que a tela foi atualizada
-  const pendenteRef = useRef({ vd: false, loja: false });
+  const versaoVistaRef = useRef(null); // { vd, loja, kits } da última vez que a tela foi atualizada
+  const pendenteRef = useRef({ vd: false, loja: false, kits: false });
   const timerRef = useRef(null);
   useEffect(() => { atualizarRef.current = atualizar; });
 
-  const temPendente = (alvo) => (alvo === 'ambos' ? pendenteRef.current.vd || pendenteRef.current.loja : Boolean(alvo && pendenteRef.current[alvo]));
+  const temPendente = (alvo) => basesDa(alvo).some((base) => pendenteRef.current[base]);
 
   const agendarRef = useRef(() => {});
   useEffect(() => {
@@ -64,8 +67,7 @@ export function useAtualizarComBaseNova({ ativo, apiUrl, area, atualizar }) {
         const alvo = areaRef.current;
         if (!temPendente(alvo)) return;
         if (document.hidden) return; // atualiza quando a pessoa voltar para a aba
-        if (alvo === 'ambos') pendenteRef.current = { vd: false, loja: false };
-        else pendenteRef.current = { ...pendenteRef.current, [alvo]: false };
+        pendenteRef.current = { ...pendenteRef.current, ...Object.fromEntries(basesDa(alvo).map((base) => [base, false])) };
         try {
           await semForcarOServidor(() => atualizarRef.current?.());
         } catch {
@@ -91,12 +93,12 @@ export function useAtualizarComBaseNova({ ativo, apiUrl, area, atualizar }) {
       try {
         const { data } = await axios.get(`${apiUrl}/dados/versao`, { params: { _t: Date.now() } });
         if (!vivo || !data) return;
-        const nova = { vd: String(data.vd ?? ''), loja: String(data.loja ?? '') };
+        const nova = { vd: String(data.vd ?? ''), loja: String(data.loja ?? ''), kits: String(data.kits ?? '') };
         const vista = versaoVistaRef.current;
         versaoVistaRef.current = nova;
         if (!vista) return; // primeira leitura: a tela acabou de carregar com estes dados
         let mudou = false;
-        for (const chave of ['vd', 'loja']) {
+        for (const chave of ['vd', 'loja', 'kits']) {
           if (nova[chave] && nova[chave] !== vista[chave]) { pendenteRef.current[chave] = true; mudou = true; }
         }
         if (mudou) agendarRef.current(ESPERA_MINIMA_ATUALIZAR_MS + Math.random() * ESPERA_EXTRA_ATUALIZAR_MS);
