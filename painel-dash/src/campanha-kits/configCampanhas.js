@@ -27,3 +27,20 @@ const VISUAIS = {
 };
 
 export const visualCampanha = (slug) => VISUAIS[slug] || VISUAIS[CAMPANHA_KITS_ATIVA];
+
+// Banner de Natal na Visão Geral VD, em Metas Estruturas e no Acompanhamento VD (pedido de 18/12/2026). Some
+// sozinho em `ate`: 31/12/2026 às 23:59, horário de Brasília. Os kits com o nome que está na arte do usuário.
+export const BANNER_NATAL = Object.freeze({
+  ate: Date.parse('2027-01-01T00:00:00-03:00'),
+  abas: Object.freeze(['Dashboard', 'Metas', 'AcompanhamentoVD']),
+  pasta: NATAL,
+  kits: Object.freeze([
+    { codigo: '94664', nome: 'Kit Instance Baunilha' },
+    { codigo: '94661', nome: 'Kit Magnific Rouge Camélia' },
+    { codigo: '94665', nome: 'Kit Club 6 Voyage' },
+    { codigo: '94670', nome: 'Kit Impression' },
+    { codigo: '94663', nome: 'Kit Niina Secrets' },
+  ]),
+});
+
+export const bannerNatalNaAba = (aba, agora = Date.now()) => agora < BANNER_NATAL.ate && BANNER_NATAL.abas.includes(aba);

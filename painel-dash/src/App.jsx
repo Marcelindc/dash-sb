@@ -26,7 +26,7 @@ import { colunaExtra, criarCasador, dadosDoDia, definicaoIaf, definicaoValorMeta
 import EstruturasDoDia from './cards/EstruturasDoDia';
 import { nomeDiaSemMeta } from './cards/diaSemMeta';
 import CadastroEstruturasPorCodigo from './cadastro/CadastroEstruturasPorCodigo';
-import { CAMPANHA_KITS_ATIVA, visualCampanha } from './campanha-kits/configCampanhas';
+import { CAMPANHA_KITS_ATIVA, visualCampanha, bannerNatalNaAba } from './campanha-kits/configCampanhas';
 
 import './dashboard-refinado.css';
 
@@ -37,6 +37,8 @@ const AvisosCampanha2026 = React.lazy(() => import('./campanha/AvisosCampanha202
 const CampanhaEmBreve = React.lazy(() => import('./campanha/CampanhaEmBreve'));
 // Campanha de kits (Missão de Natal SB, dez/2026): baixa só quando a tela é aberta.
 const TelaCampanhaKits = React.lazy(() => import('./campanha-kits/TelaCampanhaKits'));
+// Banner de Natal na Visão Geral VD, em Metas Estruturas e no Acompanhamento VD, até 31/12/2026 às 23:59.
+const BannerNatal = React.lazy(() => import('./campanha-kits/BannerNatal'));
 const VISUAL_CAMPANHA_KITS = visualCampanha(CAMPANHA_KITS_ATIVA);
 // Vídeo-anúncio do canal VD (1x por dia) e o resultado dele no Painel ADM: só baixam quando usados.
 const AnuncioVideoVD = React.lazy(() => import('./anuncio/AnuncioVideoVD'));
@@ -23513,6 +23515,11 @@ const enviarArquivo = async (tipo) => {
                   : ''
               }
             >
+              {bannerNatalNaAba(telaAtual) && (
+                <React.Suspense fallback={<div className="mb-4 rounded-[18px] bg-[#0b3c3f]" style={{ aspectRatio: '4125 / 561', minHeight: 150 }} aria-hidden="true" />}>
+                  <BannerNatal />
+                </React.Suspense>
+              )}
               {renderContent()}
             </div>
           </div>

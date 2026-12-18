@@ -176,7 +176,7 @@ export default function Gestao({ apiUrl, slug, painel, usuario, aoFechar, aoMuda
             />
             <Bloco
               titulo="Últimos envios da base de kits"
-              vazio="Nenhum envio ainda. O robô envia de 2 em 2 horas."
+              vazio="Nenhum envio ainda. O robô envia logo depois de cada atualização das vendas, de hora em hora."
               linhas={estado.envios}
               desenhar={(l) => <Linha key={l.id} titulo={momento(l.criado_em)} apoio={`${inteiro(l.linhas)} ${plural(l.linhas, 'linha')}, por ${nomeProprio(l.usuario_nome)}`} valor={kitsTexto(l.kits)} />}
             />

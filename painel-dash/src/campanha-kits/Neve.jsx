@@ -31,7 +31,9 @@ function folga(x, y, caixas) {
   return menor;
 }
 
-export default function Neve() {
+// chao: onde a neve para, em fração da altura (o banner de Natal usa 0.86). Sem ele, vale o chão dos mascotes do
+// quadro da campanha.
+export default function Neve({ chao: chaoFixo } = {}) {
   const telaRef = useRef(null);
 
   useEffect(() => {
@@ -61,8 +63,8 @@ export default function Neve() {
         ctx.setTransform(densidade, 0, 0, densidade, 0, 0);
         ctx.fillStyle = '#ffffff';
       }
-      const mascotes = quadro.querySelector('.ck-mascotes')?.getBoundingClientRect();
-      chao = mascotes ? mascotes.bottom - base.top - mascotes.height * 0.2 : altura * 0.62;
+      const mascotes = chaoFixo ? null : quadro.querySelector('.ck-mascotes')?.getBoundingClientRect();
+      chao = chaoFixo ? altura * chaoFixo : mascotes ? mascotes.bottom - base.top - mascotes.height * 0.2 : altura * 0.62;
       caixas = [...quadro.querySelectorAll('[data-sem-neve]')].map((e) => {
         const r = e.getBoundingClientRect();
         return { esq: r.left - base.left, dir: r.right - base.left, topo: r.top - base.top, base: r.bottom - base.top };
@@ -112,7 +114,7 @@ export default function Neve() {
       presenca.disconnect();
       document.removeEventListener('visibilitychange', ligar);
     };
-  }, []);
+  }, [chaoFixo]);
 
   return <canvas ref={telaRef} className="ck-neve-caindo" aria-hidden="true" />;
 }

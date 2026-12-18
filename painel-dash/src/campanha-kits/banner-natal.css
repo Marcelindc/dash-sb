@@ -1,0 +1,52 @@
+/* Banner de Natal da Visão Geral VD, de Metas Estruturas e do Acompanhamento VD (arte do usuário, 18/12/2026):
+   vila de fundo, mascotes com os kits à esquerda e os 5 kits passando em cartões de vidro. Prefixo bn- para não
+   tocar no resto do DASH; as regras levam .bn-banner na frente para valer sobre o padrão das telas
+   (dash-visual-standard troca a fonte e o espaçamento de tudo que está dentro dele). */
+@font-face { font-family: "CK Texto"; src: url("/campanha-natal/fontes/open-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+
+/* min-width: 0 impede que a altura mínima, pela proporção, alargue o banner além da tela. */
+.bn-banner { container-type: inline-size; position: relative; overflow: hidden; width: 100%; min-width: 0; margin-bottom: 16px; border-radius: 18px; aspect-ratio: 4125 / 561; min-height: 180px; background: #0b3c3f; }
+.bn-banner .bn-fundo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 100%; }
+.bn-banner .ck-neve-caindo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bn-banner .bn-mascotes { position: absolute; left: .6%; bottom: 0; width: auto; height: 100%; max-width: 43%; object-fit: contain; object-position: 0 100%; }
+
+/* Cartões: altura presa ao banner, largura dividida entre os que cabem (--por-tela, que o JS também lê). */
+.bn-vitrine { position: absolute; top: 11.5%; bottom: 7.5%; left: 43.5%; right: 19.5%; }
+.bn-faixa { --por-tela: 3; --vao: 14px; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--por-tela) - 1) * var(--vao)) / var(--por-tela)); gap: var(--vao); height: 100%; margin: 0; padding: 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.bn-faixa::-webkit-scrollbar { display: none; }
+.bn-cartao { position: relative; scroll-snap-align: start; overflow: hidden; border-radius: 12px; background: rgba(255, 255, 255, .24); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); }
+.bn-banner .bn-cartao h3 { position: absolute; top: 9%; left: 7%; right: 7%; display: flex; flex-direction: column; align-items: flex-end; margin: 0; text-align: right; font-family: "CK Texto", "Segoe UI", system-ui, sans-serif; font-weight: 700; line-height: 1.2; letter-spacing: .02em; text-transform: uppercase; color: #163a3c; }
+.bn-banner .bn-cartao h3 span:first-child { font-size: clamp(10px, .62cqw, 12.5px); }
+.bn-banner .bn-cartao h3 span:last-child { font-size: clamp(9px, .5cqw, 10.5px); }
+.bn-banner .bn-cartao img { position: absolute; left: 50%; bottom: 5%; width: 90%; height: 66%; max-width: none; object-fit: contain; object-position: 50% 100%; transform: translateX(-50%); }
+
+.bn-bolinhas { position: absolute; top: 100%; left: 0; right: 0; display: flex; justify-content: center; align-items: center; height: 16px; }
+.bn-bolinhas button { display: grid; place-items: center; width: 14px; height: 16px; padding: 0; border: 0; background: none; cursor: pointer; }
+.bn-bolinhas button::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #d3dce3; box-shadow: 0 0 0 1px rgba(15, 61, 51, .14); transition: background .25s; }
+.bn-bolinhas button:hover::before { background: #9fb3b9; }
+.bn-bolinhas button[aria-current]::before { background: #163a3c; }
+.bn-bolinhas button:focus-visible { outline: 2px solid #f0a500; outline-offset: 0; border-radius: 4px; }
+
+/* Larguras menores: menos cartões, mascotes um pouco maiores, árvore da direita à mostra enquanto couber. */
+@container (max-width: 1499px) {
+  .bn-vitrine { left: 44%; right: 12%; }
+}
+@container (max-width: 1099px) {
+  .bn-banner .bn-mascotes { max-width: 50%; }
+  .bn-vitrine { left: 51%; right: 6%; }
+  .bn-faixa { --por-tela: 2; }
+}
+@container (max-width: 759px) {
+  .bn-banner .bn-mascotes { max-width: 62%; }
+  .bn-vitrine { left: 64%; right: 4%; }
+  .bn-faixa { --por-tela: 1; }
+}
+/* Celular: só os mascotes com os kits, no meio, debaixo do céu com neve. */
+@container (max-width: 539px) {
+  .bn-banner .bn-mascotes { left: 50%; max-width: 98%; object-position: 50% 100%; transform: translateX(-50%); }
+  .bn-vitrine { display: none; }
+  .bn-faixa { --por-tela: 0; }
+}
+@media (max-width: 600px) {
+  .bn-banner { min-height: 150px; margin-bottom: 12px; border-radius: 16px; }
+}
