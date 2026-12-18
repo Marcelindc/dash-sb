@@ -1,11 +1,13 @@
 // Cartaz do ranking em PNG, no modelo do dono (17/12/2026): papel verde, enfeites dourados, mascotes à
 // esquerda, kits embaixo e a lista em cápsulas à direita. Desenhado em canvas para sair nítido e igual em
 // qualquer aparelho. Poucas linhas = quase quadrado; muitas linhas = a folha cresce para baixo ou ganha coluna.
+// Os gráficos de barras usam o mesmo cartaz: cada cápsula ganha por dentro uma barra do tamanho do número (fracao).
 import { CORES_META } from './comum';
 
 const TONS = { ...CORES_META, claro: '#ffffff', neutro: '#c9ddd5' };
 const LISTA = { x: 700, largura: 830 };
 const MAXIMO_POR_COLUNA = 28;
+const MAXIMO_DE_COLUNAS = 3;
 
 const imagens = new Map();
 function carregar(src) {
@@ -48,7 +50,7 @@ export async function desenharCartaz({ visual, titulo: cabeca, subtitulo, rodape
   const [textura, esquerda, direita, mascotes, kits] = await Promise.all(
     [visual.textura, visual.enfeitesEsquerda, visual.enfeitesDireita, visual.mascotesEmPe, visual.kitsJuntos].map(carregar),
   );
-  const partes = linhas.length > MAXIMO_POR_COLUNA ? 2 : 1;
+  const partes = Math.min(Math.ceil(linhas.length / MAXIMO_POR_COLUNA), MAXIMO_DE_COLUNAS) || 1;
   const porColuna = Math.ceil(linhas.length / partes);
   // Muitas linhas pedem cápsulas mais baixas, para a folha não ficar comprida demais.
   const [altura, vao] = porColuna > 14 ? [62, 11] : [74, 14];
@@ -101,7 +103,7 @@ export async function desenharCartaz({ visual, titulo: cabeca, subtitulo, rodape
     ctx.fillText(subtitulo, LISTA.x + 10, 200);
   }
 
-  const larguraValor = colunas[2].id === 'premio' ? [132, 112, 146] : [160, 112, 92];
+  const larguraValor = colunas.length === 2 ? [176, 112] : colunas[2].id === 'premio' ? [132, 112, 146] : [160, 112, 92];
   for (let parte = 0; parte < partes; parte += 1) {
     const x0 = LISTA.x + parte * (LISTA.largura + 50);
     const direitaColuna = x0 + LISTA.largura - 28;
@@ -118,6 +120,13 @@ export async function desenharCartaz({ visual, titulo: cabeca, subtitulo, rodape
       ctx.roundRect(x0, y, LISTA.largura, altura, altura / 2);
       ctx.fillStyle = 'rgba(14, 48, 46, .93)';
       ctx.fill();
+      if (l.fracao > 0) {
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = 'rgba(53, 181, 111, .34)';
+        ctx.fillRect(x0, y, LISTA.largura * Math.min(l.fracao, 1), altura);
+        ctx.restore();
+      }
       ctx.lineWidth = 2;
       ctx.strokeStyle = l.destaque ? '#ffc52e' : '#1f9a55';
       ctx.stroke();

@@ -1,5 +1,5 @@
 // Página da campanha de kits (Missão de Natal SB), numa rolagem só: a missão da equipe com o ranking ao lado,
-// os kits que valem prêmio, o dia a dia e, para quem vê tudo, o giro de todos os kits.
+// os kits que valem prêmio, o dia a dia e, para a coordenação e os gestores, o giro de todos os kits com os gráficos.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { CAMPANHA_KITS_ATIVA, visualCampanha } from './configCampanhas';
@@ -100,7 +100,7 @@ export default function TelaCampanhaKits({ apiUrl, usuario = '', refreshToken = 
       </div>
       <KitsDaMissao {...comum} />
       <DiaADia {...comum} />
-      {acesso.ve_todos_kits && <TodosOsKits {...comum} />}
+      {acesso.ve_todos_kits && <TodosOsKits {...comum} aoGerarImagem={(dados) => setJanela({ tipo: 'imagem', dados })} />}
 
       {janela?.tipo === 'regras' && <Regras campanha={painel.campanha} aoFechar={fechar} />}
       {janela?.tipo === 'imagem' && <ImagemDoRanking pedido={janela.dados} visual={visual} usuario={usuario} atualizadoEm={atualizacao.kits_em} aoFechar={fechar} />}

@@ -1,8 +1,10 @@
-// As seções abaixo do quadro principal: os 5 kits que valem prêmio, o dia a dia da equipe e o giro dos 41 kits.
+// As seções abaixo do quadro principal: os 5 kits que valem prêmio, o dia a dia da equipe e o giro dos 41 kits
+// (com os três gráficos de barras embaixo).
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { decimal, diaMes, diaSemanaCurto, doOuDa, inteiro, kitsTexto, mensagemErro, reais } from './comum';
 import { Escolha } from './Ranking';
+import GraficosKits from './Graficos';
 
 export function KitsDaMissao({ painel, visual }) {
   const { campanha, kits, missao, parcial } = painel;
@@ -91,14 +93,14 @@ export function DiaADia({ painel, visual }) {
   );
 }
 
-const TROCA_MS = 3000;
+const TROCA_MS = 2000;
 const BOLINHAS = 7; // cada uma leva a um pedaço da lista
 
-// Os kits numa linha só, que anda um kit a cada 3 segundos. A lista é desenhada duas vezes: ao chegar na segunda
+// Os kits numa linha só, que anda um kit a cada 2 segundos. A lista é desenhada duas vezes: ao chegar na segunda
 // metade volta para o mesmo ponto da primeira, sem a pessoa perceber, e assim a volta nunca termina.
 function EsteiraKits({ kits, campo, visual }) {
   const faixaRef = useRef(null);
-  const ultimaRef = useRef(0); // última troca ou último toque: conta 3 s a partir daí
+  const ultimaRef = useRef(0); // última troca ou último toque: conta 2 s a partir daí
   const alvoRef = useRef(null); // para onde a linha está indo: cliques seguidos somam em vez de se perder
   const [semMovimento] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [parada, setParada] = useState(false); // com o teclado nas bolinhas, a linha espera
@@ -175,32 +177,43 @@ function EsteiraKits({ kits, campo, visual }) {
   );
 }
 
-export function TodosOsKits({ apiUrl, slug, visual, refreshToken }) {
+export function TodosOsKits({ painel, apiUrl, slug, visual, refreshToken, aoGerarImagem }) {
   const [modo, setModo] = useState('geral');
-  const [estado, setEstado] = useState({ kits: null, erro: '' });
+  const [estado, setEstado] = useState({ dados: null, erro: '' });
   const [tentativa, setTentativa] = useState(0);
   useEffect(() => {
     const controle = new AbortController();
     axios.get(`${apiUrl}/campanha-kits/${slug}/todos-kits`, { signal: controle.signal })
-      .then((r) => setEstado({ kits: r.data.kits, erro: '' }))
+      .then((r) => setEstado({ dados: r.data, erro: '' }))
       .catch((erro) => { if (!axios.isCancel(erro)) setEstado((a) => ({ ...a, erro: mensagemErro(erro, 'Não foi possível carregar os kits.') })); });
     return () => controle.abort();
   }, [apiUrl, slug, refreshToken, tentativa]);
+  const { dados } = estado;
   const campo = modo === 'diario' ? 'kits_dia' : 'kits_total';
-  const ordenados = [...(estado.kits || [])].sort((a, b) => b[campo] - a[campo] || b.kits_total - a.kits_total);
+  const ordenados = [...(dados?.kits || [])].sort((a, b) => b[campo] - a[campo] || b.kits_total - a.kits_total);
   const soma = ordenados.reduce((s, k) => s + k[campo], 0);
+  // O gestor vê os kits das próprias equipes; quem vê tudo, a rede inteira.
+  const equipes = dados?.escopo.equipes || [];
+  const de = equipes.length === 1 ? ` ${doOuDa(equipes[0].nome)}` : equipes.length > 1 ? ' das suas equipes' : '';
+  const quando = modo === 'diario' ? (dados?.parcial ? 'hoje' : 'no dia') : 'desde o início';
+  const minhas = new Set(painel.acesso.nivel === 'total' ? [] : painel.acesso.equipes.map((e) => e.chave));
   return (
-    <section className="ck-giro">
-      <header className="ck-secao-topo">
-        <div>
-          <h2 className="ck-titulo">Todos os kits de Natal</h2>
-          <p>{estado.kits ? `${kitsTexto(soma)} ${modo === 'diario' ? 'hoje' : 'desde o início'}, com os pedidos do aplicativo` : 'Giro do dia e acumulado'}</p>
-        </div>
-        <Escolha rotulo="Período do giro" valor={modo} aoMudar={setModo} opcoes={[{ id: 'geral', nome: 'Total' }, { id: 'diario', nome: 'Dia' }]} />
-      </header>
-      {estado.erro && !estado.kits ? (
-        <div className="ck-aviso ck-aviso-claro" role="alert"><p>{estado.erro}</p><button type="button" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</button></div>
-      ) : ordenados.length > 0 && <EsteiraKits kits={ordenados} campo={campo} visual={visual} />}
-    </section>
+    <>
+      <section className="ck-giro">
+        <header className="ck-secao-topo">
+          <div>
+            <h2 className="ck-titulo">Todos os kits de Natal</h2>
+            <p>{dados ? `${kitsTexto(soma)}${de} ${quando}, com os pedidos do aplicativo` : 'Giro do dia e acumulado'}</p>
+          </div>
+          <Escolha rotulo="Período do giro" valor={modo} aoMudar={setModo} opcoes={[{ id: 'geral', nome: 'Total' }, { id: 'diario', nome: 'Dia' }]} />
+        </header>
+        {estado.erro && !dados ? (
+          <div className="ck-aviso ck-aviso-claro" role="alert"><p>{estado.erro}</p><button type="button" onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</button></div>
+        ) : ordenados.length > 0 && <EsteiraKits kits={ordenados} campo={campo} visual={visual} />}
+      </section>
+      {dados ? <GraficosKits dados={dados} minhas={minhas} aoGerarImagem={aoGerarImagem} /> : !estado.erro && (
+        <div className="ck-graficos" aria-busy="true" aria-label="Carregando os gráficos">{[0, 1, 2].map((i) => <div key={i} className="ck-esqueleto ck-cartao-esqueleto" />)}</div>
+      )}
+    </>
   );
 }
