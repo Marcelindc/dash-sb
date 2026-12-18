@@ -1,7 +1,9 @@
 // Os três gráficos abaixo do slide dos kits: kits mais vendidos, kits por ER e estrutura e kits por consultor.
 // Contam todos os kits de Natal (não só os 5 da missão). O servidor já manda cortado: o gestor recebe kits e
 // consultores só das próprias equipes; as equipes vêm inteiras para todos, porque é a competição.
-import { useState } from 'react';
+// No computador os três cartões têm a mesma altura e a lista rola por dentro, com todos; no celular e no tablet
+// aparecem os 10 primeiros e o "Ver todos" (sem rolagem dentro da rolagem), como no ranking.
+import { useEffect, useRef, useState } from 'react';
 import { CloudDownload } from 'lucide-react';
 import { inteiro, kitsTexto, nomeCurto, nomeProprio, ordinal, plural } from './comum';
 import { Escolha } from './Ranking';
@@ -20,9 +22,19 @@ function classificar(linhas) {
 
 function GraficoBarras({ titulo, apoio, filtro, linhas, semVenda, nomeSemVenda, vazio, quando, imagem, aoGerarImagem }) {
   const [inteira, setInteira] = useState(false);
+  const listaRef = useRef(null);
   const prontas = classificar(linhas);
   const maior = prontas[0]?.total || 1;
   const fora = semVenda ?? linhas.length - prontas.length;
+
+  // Se a equipe da pessoa ficou abaixo do que cabe no cartão, a lista já abre na altura dela.
+  useEffect(() => {
+    const lista = listaRef.current;
+    if (!lista) return;
+    const minha = lista.querySelector('[data-minha]');
+    lista.scrollTop = 0;
+    if (minha && minha.offsetTop + minha.offsetHeight > lista.clientHeight) lista.scrollTop = minha.offsetTop - lista.clientHeight / 2 + minha.offsetHeight / 2;
+  }, [prontas.length]);
   const gerar = () => aoGerarImagem({
     titulo,
     subtitulo: imagem.subtitulo,
@@ -47,7 +59,7 @@ function GraficoBarras({ titulo, apoio, filtro, linhas, semVenda, nomeSemVenda, 
       </header>
       {filtro}
       {prontas.length ? (
-        <ol className={`ck-barras ${inteira ? '' : 'ck-barras-curta'}`}>
+        <ol ref={listaRef} className={`ck-barras ${inteira ? '' : 'ck-barras-curta'}`} tabIndex={0} aria-label={titulo}>
           {prontas.map((l) => (
             <li key={l.chave} data-minha={l.destaque || undefined} title={`${ordinal(l.posicao)} ${l.nomeInteiro}: ${kitsTexto(l.total)}${l.dia ? `, ${inteiro(l.dia)} ${quando}` : ''}`}>
               <b className="ck-pos">{ordinal(l.posicao)}</b>

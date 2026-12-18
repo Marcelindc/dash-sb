@@ -203,11 +203,24 @@
 .ck-barras-total span { font-size: 12px; font-weight: 600; color: #4b676a; }
 .ck-barras-dia { grid-area: dia; text-align: right; white-space: nowrap; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: #11845b; }
 .ck-barras-barra { grid-area: barra; justify-self: start; height: 8px; border-radius: 0 4px 4px 0; background: #1f8f4e; }
-.ck-barras-curta li:nth-child(n + 11):not([data-minha]) { display: none; }
+.ck-barras { position: relative; }
 .ck-barras-vazio { padding: 36px 8px; text-align: center; font-size: 14px; color: #4b676a; }
 .ck-barras-nota { padding: 0 6px; font-size: 12.5px; color: #5d7779; }
 .ck-barras-mais { align-self: center; min-height: 40px; padding: 0 20px; border: 1px solid #c9dcd5; border-radius: 99px; font-size: 13px; font-weight: 700; color: #0f6b45; transition: background .18s; }
 .ck-barras-mais:hover { background: #eef6f2; }
+/* Computador: os três cartões com a mesma altura (cabe inteiro na tela) e a lista inteira rolando por dentro. */
+@media (min-width: 1180px) {
+  .ck-graficos { align-items: stretch; }
+  .ck-graficos > .ck-cartao { height: clamp(500px, calc(100vh - 150px), 690px); }
+  .ck-barras { flex: 1 1 0; min-height: 0; overflow-y: auto; margin-right: -10px; padding: 0 10px 22px 0; -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); scrollbar-width: thin; scrollbar-color: #c3d6cf transparent; }
+  .ck-barras:focus-visible { outline: 2px solid #0f6b45; outline-offset: 2px; }
+  .ck-barras-vazio { flex: 1; display: grid; place-items: center; }
+  .ck-barras-mais { display: none; }
+}
+/* Celular e tablet: sem rolagem dentro da rolagem, só os 10 primeiros (e a equipe da pessoa) até tocar em "Ver todos". */
+@media (max-width: 1179px) {
+  .ck-barras-curta li:nth-child(n + 11):not([data-minha]) { display: none; }
+}
 
 /* ---------- janelas ---------- */
 .ck-botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 14px; background: #0f6b45; color: #fff; font-size: 14px; font-weight: 700; }
