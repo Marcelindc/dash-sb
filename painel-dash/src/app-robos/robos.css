@@ -136,6 +136,31 @@ main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 .rsb-sem_sinal.rsb-grave .rsb-selo i { background: #ef4444; }
 .rsb-sem_sinal.rsb-grave { border-color: #fecaca; }
 @keyframes rsb-pulso { 50% { box-shadow: 0 0 0 5px rgba(4, 128, 134, 0.18); } }
+.rsb-selo.rsb-selo-ok { background: var(--rsb-ok-fundo); color: var(--rsb-ok); }
+.rsb-selo.rsb-selo-ok i { background: #22c55e; }
+.rsb-selo.rsb-selo-alerta { background: var(--rsb-alerta-fundo); color: var(--rsb-alerta); }
+.rsb-selo.rsb-selo-alerta i { background: #f59e0b; }
+
+/* ---------- convite para ligar os avisos ---------- */
+.rsb-chamada { display: flex; gap: 12px; align-items: flex-start; border-color: #cfe3e4; background: #fbfefe; }
+.rsb-chamada-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--rsb-marca-fundo);
+  color: var(--rsb-marca-escura);
+}
+.rsb-chamada-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rsb-chamada-texto strong { font-size: 15px; font-weight: 700; color: var(--rsb-forte); }
+.rsb-chamada-texto span { font-size: 13px; color: var(--rsb-suave); }
+.rsb-chamada .rsb-acoes { margin-top: 10px; }
+@media (min-width: 900px) {
+  .rsb-chamada { grid-column: 1 / -1; }
+  .rsb-chamada .rsb-botao { flex: none; min-width: 160px; }
+}
 
 .rsb-agora { margin-top: 12px; font-size: 15px; color: var(--rsb-forte); }
 .rsb-seguir { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--rsb-suave); }

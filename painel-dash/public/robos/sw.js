@@ -1,7 +1,46 @@
-// App Robôs SB (/robos/). Só serve para instalar no celular e abrir mesmo sem rede:
+// App Robôs SB (/robos/). Serve para instalar no celular, abrir mesmo sem rede e receber os avisos dos robôs:
 // a tela tenta sempre a versão nova; sem internet, abre a última guardada (os dados dos robôs nunca vêm do cache).
 const CACHE_NAME = 'robos-sb-v1';
-const APP_SHELL = ['/robos/', '/robos/manifest.webmanifest', '/robos/icone-192.png', '/robos/icone-512.png', '/robos/apple-touch-icon.png'];
+const APP_SHELL = ['/robos/', '/robos/manifest.webmanifest', '/robos/icone-192.png', '/robos/icone-512.png', '/robos/apple-touch-icon.png', '/robos/icone-aviso.png'];
+
+// Aviso do servidor (robô sem sinal, robô voltou, teste): mostra a notificação e, com o app aberto, atualiza a tela.
+self.addEventListener('push', (event) => {
+  let dados = {};
+  try {
+    dados = event.data ? event.data.json() : {};
+  } catch {
+    dados = { texto: event.data ? event.data.text() : '' };
+  }
+  const quando = Date.parse(dados.quando || '');
+  event.waitUntil((async () => {
+    await self.registration.showNotification(dados.titulo || 'Robôs SB', {
+      body: dados.texto || '',
+      tag: dados.tag || 'robos-sb',
+      renotify: true,
+      icon: '/robos/icone-192.png',
+      badge: '/robos/icone-aviso.png',
+      timestamp: Number.isFinite(quando) ? quando : Date.now(),
+      data: { url: dados.url || '/robos/' },
+    });
+    const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    janelas.forEach((janela) => janela.postMessage({ tipo: 'aviso-robos', dados }));
+  })());
+});
+
+// Tocar no aviso abre o app (ou traz para a frente, se já estiver aberto).
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const destino = new URL(event.notification.data?.url || '/robos/', self.location.origin).href;
+  event.waitUntil((async () => {
+    const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const aberta = janelas.find((janela) => new URL(janela.url).pathname.startsWith('/robos'));
+    if (aberta) {
+      await aberta.focus();
+      return;
+    }
+    await self.clients.openWindow(destino);
+  })());
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

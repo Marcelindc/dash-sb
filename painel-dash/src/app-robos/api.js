@@ -92,6 +92,23 @@ export function cancelarChave(acesso, id) {
   return pedir(`/robos/chaves/${id}`, { metodo: 'DELETE', token: acesso.token });
 }
 
+// Avisos no celular (robô sem sinal): a inscrição deste aparelho fica ligada ao acesso dele.
+export function chaveDosAvisos(acesso) {
+  return pedir('/robos/avisos/chave', { token: acesso.token });
+}
+
+export function inscreverAvisos(acesso, inscricao) {
+  return pedir('/robos/avisos/inscrever', { metodo: 'POST', corpo: inscricao, token: acesso.token });
+}
+
+export function cancelarAvisos(acesso, endpoint) {
+  return pedir('/robos/avisos/cancelar', { metodo: 'POST', corpo: { endpoint }, token: acesso.token });
+}
+
+export function testarAvisos(acesso, endpoint) {
+  return pedir('/robos/avisos/testar', { metodo: 'POST', corpo: { endpoint }, token: acesso.token });
+}
+
 /** Faltando menos de 7 dias, troca o acesso deste celular por um novo de 30 dias. */
 export async function renovarSePreciso(acesso) {
   if (acesso.expira_em - Date.now() / 1000 > RENOVAR_FALTANDO_S) return acesso;

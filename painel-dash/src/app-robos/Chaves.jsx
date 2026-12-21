@@ -108,7 +108,7 @@ function Linha({ c, esteAparelho, aoCancelar, textoCancelar, confirmar }) {
         <span className="rsb-rel-status">
           {cancelada
             ? `Cancelada ${quando(c.cancelada_em)}${c.cancelada_por ? ` por ${c.cancelada_por}` : ''}`
-            : `Criada ${quando(c.criado_em)}${c.dono ? ` · ${c.dono}` : ''}${c.ultimo_uso_em ? ` · último uso ${quando(c.ultimo_uso_em)}` : ' · ainda não usada'}`}
+            : `Criada ${quando(c.criado_em)}${c.dono ? ` · ${c.dono}` : ''}${c.ultimo_uso_em ? ` · último uso ${quando(c.ultimo_uso_em)}` : ' · ainda não usada'}${c.avisos > 0 ? ' · avisos ligados' : ''}`}
         </span>
       </div>
       {!cancelada && <BotaoCancelar texto={textoCancelar} confirmar={confirmar} aoConfirmar={() => aoCancelar(c)} />}
@@ -116,7 +116,7 @@ function Linha({ c, esteAparelho, aoCancelar, textoCancelar, confirmar }) {
   );
 }
 
-export default function Chaves({ acesso, chaves, aoCancelar, aoAtualizar, aoSair }) {
+export default function Chaves({ acesso, chaves, aoCancelar, aoAtualizar, aoSair, topo }) {
   const [criando, setCriando] = useState(false);
   const [antigas, setAntigas] = useState(false);
   const robos = (chaves || []).filter((c) => c.tipo === 'robo');
@@ -126,6 +126,7 @@ export default function Chaves({ acesso, chaves, aoCancelar, aoAtualizar, aoSair
 
   return (
     <div className="rsb-grade rsb-uma">
+      {topo}
       <section className="rsb-cartao">
         <header className="rsb-cartao-topo">
           <div>
