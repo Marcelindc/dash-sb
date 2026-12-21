@@ -1,6 +1,6 @@
 // Avisos no celular: o convite na tela dos robôs e o cartão nos Ajustes.
 
-const EXPLICACAO = 'Um aviso quando um robô fica 10 minutos sem sinal (segunda a sábado, das 08:00 às 19:00) e outro quando ele volta.';
+const EXPLICACAO = 'Um aviso quando um robô fica 10 minutos sem sinal (no horário dos robôs: segunda a sábado e último dia do ciclo, das 08:00 às 19:00) e outro quando ele volta.';
 const IPHONE = 'No iPhone, os avisos só chegam com o app instalado: no Safari, toque em Compartilhar › Adicionar à Tela de Início e abra o Robôs SB por lá (iOS 16.4 ou mais novo).';
 const BLOQUEADO = 'As notificações do app estão bloqueadas neste aparelho. No Android: segure o ícone do Robôs SB › Informações do app › Notificações. No iPhone: Ajustes › Notificações › Robôs SB. Depois volte aqui.';
 const SEM_SUPORTE = 'Este navegador não recebe avisos. No Android, abra o app pelo Chrome; no iPhone, pelo app instalado na Tela de Início.';

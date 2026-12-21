@@ -8,7 +8,7 @@ import CartaoRobo from './CartaoRobo';
 import Chaves from './Chaves';
 import Entrar from './Entrar';
 import { nomeDoAlvo } from './situacao';
-import { horaSeg } from './tempo';
+import { horaSeg, textoDoHorario } from './tempo';
 
 const ATUALIZAR_CADA_MS = 20000;
 const ATUALIZAR_RAPIDO_MS = 5000;
@@ -230,7 +230,7 @@ function Painel({ acesso, aoTrocarAcesso, aoSair }) {
               <ChamadaAvisos estado={avisos} ocupado={avisosOcupado} aoLigar={aoLigarAvisos} aoDispensar={aoDispensarAvisos} />
             )}
             {dados.robos.map((r) => (
-              <CartaoRobo key={r.robo} r={r} enviando={enviando} aoPedir={aoPedir} />
+              <CartaoRobo key={r.robo} r={r} fimDeCiclo={dados.proximo_fim_ciclo || ''} enviando={enviando} aoPedir={aoPedir} />
             ))}
           </div>
         )}
@@ -253,7 +253,7 @@ function Painel({ acesso, aoTrocarAcesso, aoSair }) {
             )}
           />
         )}
-        <p className="rsb-rodape">Os robôs trabalham de segunda a sábado, das 08:00 às 19:00. Domingo, 25/12 e 01/01: descansam.</p>
+        <p className="rsb-rodape">{textoDoHorario(dados?.proximo_fim_ciclo)}</p>
       </main>
 
       {recado && (

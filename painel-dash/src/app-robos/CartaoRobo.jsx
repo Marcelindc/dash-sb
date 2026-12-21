@@ -86,8 +86,8 @@ function Registro({ registro }) {
   );
 }
 
-export default function CartaoRobo({ r, enviando, aoPedir }) {
-  const s = situacaoDoRobo(r.robo, r);
+export default function CartaoRobo({ r, fimDeCiclo, enviando, aoPedir }) {
+  const s = situacaoDoRobo(r.robo, r, fimDeCiclo);
   const e = r.estado || {};
   const temEstado = Boolean(r.sinal_em);
   const [pararArmado, setPararArmado] = useState(false);

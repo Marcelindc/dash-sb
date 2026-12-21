@@ -82,8 +82,9 @@ function avisos(robo, e) {
 /**
  * Resumo do robô para o cartão: { tipo, titulo, sinal, agora, seguir[], avisos[] }.
  * tipo: rodando | ligado | parado | descansando | sem_sinal | nunca
+ * fimDeCiclo: o próximo último dia de ciclo do DASH (AAAA-MM-DD), que também é dia de robô.
  */
-export function situacaoDoRobo(robo, r) {
+export function situacaoDoRobo(robo, r, fimDeCiclo = '') {
   const e = r.estado || {};
   const segundos = r.segundos_sem_sinal;
   if (!r.sinal_em) {
@@ -91,7 +92,7 @@ export function situacaoDoRobo(robo, r) {
   }
   const sinal = `sinal ${haQuanto(segundos)}`;
   if (segundos > limiteSemSinal(e)) {
-    const noHorario = horarioDeRobo();
+    const noHorario = horarioDeRobo(new Date(), fimDeCiclo);
     return {
       tipo: 'sem_sinal',
       grave: noHorario || e.ativa,
@@ -121,8 +122,8 @@ export function situacaoDoRobo(robo, r) {
     // Terminando o que sobrou depois das 19:00.
     return { tipo: 'rodando', titulo: 'Terminando', sinal, agora: rodando, seguir: volta ? [volta] : [], avisos: avisos(robo, e) };
   }
-  if (!horarioDeRobo()) {
-    return { tipo: 'descansando', titulo: 'Descansando', sinal, agora: volta || 'Fora do horário (segunda a sábado, 08:00 às 19:00).', seguir: [], avisos: avisos(robo, e) };
+  if (!horarioDeRobo(new Date(), fimDeCiclo)) {
+    return { tipo: 'descansando', titulo: 'Descansando', sinal, agora: volta || 'Fora do horário (segunda a sábado e último dia do ciclo, 08:00 às 19:00).', seguir: [], avisos: avisos(robo, e) };
   }
   if (remoto.paradoHoje) {
     return { tipo: 'parado', titulo: 'Parado', sinal, agora: `Parado hoje. ${volta || 'Toque em Ligar para voltar.'}`, seguir: [], avisos: avisos(robo, e) };

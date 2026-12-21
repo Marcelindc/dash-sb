@@ -4,10 +4,12 @@ const fmtHora = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, hour: '2-digi
 const fmtHoraSeg = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const fmtDia = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO, day: '2-digit', month: '2-digit' });
 const fmtPartes = new Intl.DateTimeFormat('en-US', {
-  timeZone: FUSO, weekday: 'short', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
+  timeZone: FUSO, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: 'numeric', minute: 'numeric', hourCycle: 'h23',
 });
+const fmtDiaSemana = new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', weekday: 'long', day: '2-digit', month: '2-digit' });
 
 // O mesmo horário dos robôs (remoto.js): segunda a sábado, 08:00 às 19:00; descansam em 25/12 e 01/01.
+// O último dia de cada ciclo do DASH também é dia de robô, mesmo domingo ou feriado (a data vem do painel).
 const DIAS_ROBO = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const FERIADOS_ROBO = ['12-25', '01-01'];
 
@@ -52,12 +54,34 @@ export function haQuanto(segundos) {
 
 function partes(d) {
   const p = Object.fromEntries(fmtPartes.formatToParts(d).map((x) => [x.type, x.value]));
-  return { semana: p.weekday, mesDia: `${p.month}-${p.day}`, hora: Number(p.hour), minuto: Number(p.minute) };
+  return { semana: p.weekday, dia: `${p.year}-${p.month}-${p.day}`, mesDia: `${p.month}-${p.day}`, hora: Number(p.hour), minuto: Number(p.minute) };
 }
 
-/** Agora é horário de robô? (segunda a sábado, 08:00 às 19:00, fora 25/12 e 01/01) */
-export function horarioDeRobo(d = new Date()) {
+/** Hoje (em Brasília) é este dia (AAAA-MM-DD)? */
+export function ehHoje(diaIso, d = new Date()) {
+  return Boolean(diaIso) && partes(d).dia === diaIso;
+}
+
+/** "domingo, 27/12" */
+export function diaComSemana(diaIso) {
+  const d = paraData(`${diaIso}T12:00:00Z`);
+  return d ? fmtDiaSemana.format(d) : '';
+}
+
+/**
+ * Agora é horário de robô? (segunda a sábado, 08:00 às 19:00, fora 25/12 e 01/01; e o último dia do ciclo,
+ * fimDeCiclo = AAAA-MM-DD, mesmo domingo ou feriado)
+ */
+export function horarioDeRobo(d = new Date(), fimDeCiclo = '') {
   const p = partes(d);
-  if (!DIAS_ROBO.includes(p.semana) || FERIADOS_ROBO.includes(p.mesDia)) return false;
-  return p.hora >= 8 && p.hora < 19;
+  const diaDeRobo = p.dia === fimDeCiclo || (DIAS_ROBO.includes(p.semana) && !FERIADOS_ROBO.includes(p.mesDia));
+  return diaDeRobo && p.hora >= 8 && p.hora < 19;
+}
+
+/** O rodapé do app: o horário dos robôs e o próximo último dia de ciclo (que também é dia de robô). */
+export function textoDoHorario(fimDeCiclo, d = new Date()) {
+  const regra = 'Os robôs trabalham de segunda a sábado e no último dia de cada ciclo, das 08:00 às 19:00. Domingo, 25/12 e 01/01: descansam.';
+  if (!fimDeCiclo) return regra;
+  if (ehHoje(fimDeCiclo, d)) return `${regra} Hoje é o último dia do ciclo: eles trabalham.`;
+  return `${regra} Último dia deste ciclo: ${diaComSemana(fimDeCiclo)}.`;
 }
