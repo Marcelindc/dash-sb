@@ -14,7 +14,8 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+        // Só os caches do próprio DASH: o app Robôs SB (/robos/) tem o dele, no mesmo site.
+        keys.filter((key) => key.startsWith('dash-comercial-sb-') && key !== CACHE_NAME).map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -26,6 +27,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // O app Robôs SB tem service worker próprio (/robos/sw.js); antes dele, a página não pode virar o "/" do DASH.
+  if (url.pathname === '/robos' || url.pathname.startsWith('/robos/')) return;
 
   // Navegação: tenta sempre a versão nova e usa o shell apenas como contingência.
   if (request.mode === 'navigate') {

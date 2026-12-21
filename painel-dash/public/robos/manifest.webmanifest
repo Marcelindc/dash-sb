@@ -1,0 +1,27 @@
+{
+  "name": "Robôs SB",
+  "short_name": "Robôs SB",
+  "description": "Acompanhar e comandar os robôs VD e LOJA do DASH COMERCIAL SB.",
+  "id": "/robos/",
+  "start_url": "/robos/",
+  "scope": "/robos/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f9fa",
+  "theme_color": "#048086",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/robos/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/robos/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
