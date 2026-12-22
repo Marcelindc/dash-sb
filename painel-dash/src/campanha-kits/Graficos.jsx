@@ -1,5 +1,5 @@
 // Os três gráficos abaixo do slide dos kits: kits mais vendidos, kits por ER e estrutura e kits por consultor.
-// Contam todos os kits de Natal (não só os 5 da missão). O servidor já manda cortado: o gestor recebe kits e
+// Contam todos os kits de Natal (não só os da missão). O servidor já manda cortado: o gestor recebe kits e
 // consultores só das próprias equipes; as equipes vêm inteiras para todos, porque é a competição.
 // No computador os três cartões têm a mesma altura e a lista rola por dentro, com todos; no celular e no tablet
 // aparecem os 10 primeiros e o "Ver todos" (sem rolagem dentro da rolagem), como no ranking.
@@ -95,6 +95,7 @@ export default function GraficosKits({ dados, minhas, aoGerarImagem }) {
   const sufixoArquivo = dados.data;
 
   const missao = quais === 'missao';
+  const quantosDaMissao = dados.kits.filter((k) => k.premiado).length;
   const kits = dados.kits.filter((k) => !missao || k.premiado).map((k) => ({
     chave: k.codigo, codigo: k.codigo, nome: semSufixo(k.nome), nomeInteiro: `Kit ${semSufixo(k.nome)} (${k.codigo})`, total: k.kits_total, dia: k.kits_dia,
   }));
@@ -107,7 +108,7 @@ export default function GraficosKits({ dados, minhas, aoGerarImagem }) {
     <div className="ck-graficos">
       <GraficoBarras
         titulo="Kits mais vendidos"
-        apoio={`${onde}, ${missao ? 'só os 5 da missão' : 'todos os kits'}, com o aplicativo`}
+        apoio={`${onde}, ${missao ? `só os ${quantosDaMissao} da missão` : 'todos os kits'}, com o aplicativo`}
         filtro={<Escolha rotulo="Quais kits" valor={quais} aoMudar={setQuais} opcoes={[{ id: 'todos', nome: 'Todos' }, { id: 'missao', nome: 'Campanha' }]} />}
         linhas={kits}
         nomeSemVenda={['kit', 'kits']}

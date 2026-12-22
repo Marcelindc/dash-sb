@@ -1,4 +1,4 @@
-// Banner de Natal (pedido de 18/12/2026, arte do usuário): a vila de fundo, os mascotes com os kits e os 5 kits
+// Banner de Natal (pedido de 18/12/2026, arte do usuário): a vila de fundo, os mascotes com os kits e os 6 kits
 // da Missão de Natal passando em cartões de vidro, com a neve da página da campanha. Aparece na Visão Geral VD,
 // em Metas Estruturas e no Acompanhamento VD (a tela dos gestores de unidade), até BANNER_NATAL.ate.
 // Fica sozinho, sem número nenhum: pode aparecer para qualquer perfil que veja essas abas.

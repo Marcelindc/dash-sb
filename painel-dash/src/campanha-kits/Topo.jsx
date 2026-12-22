@@ -82,7 +82,7 @@ export default function Topo({ painel, visual, recebidoEm, aoEscolherEquipe, aoA
           <button type="button" className="ck-como" onClick={aoAbrirRegras}><CircleHelp aria-hidden="true" /> Como funciona?</button>
         </div>
       </div>
-      <img className="ck-mascotes" src={visual.mascotesComKits} alt="Mascotes do Grupo SB com os cinco kits da campanha" width="2200" height="731" />
+      <img className="ck-mascotes" src={visual.mascotesComKits} alt="Mascotes do Grupo SB com os kits da campanha" width="2200" height="731" />
       <Trilha missao={missao} etapas={campanha.etapas} visual={visual} />
       <div className="ck-placar">
         {varias ? (

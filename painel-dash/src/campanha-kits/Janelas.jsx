@@ -7,13 +7,17 @@ import { baixarArquivo, diaMes, momento, nomeProprio, reais, useJanela } from '.
 import { desenharCartaz } from './cartaz';
 import { Janela } from './Partes';
 
+// Quantos kits valem (vem do servidor: eram 5 e o 94669 entrou em 22/12/2026).
+const POR_EXTENSO = { 2: 'dois', 3: 'três', 4: 'quatro', 5: 'cinco', 6: 'seis', 7: 'sete', 8: 'oito', 9: 'nove', 10: 'dez' };
+
 export function Regras({ campanha, aoFechar }) {
   const [primeira, segunda] = campanha.faixas_premio;
+  const quantos = campanha.kits.length;
   return (
     <Janela titulo="Como funciona?" aoFechar={aoFechar} largura="sm:max-w-lg">
       <ol className="ck-regras">
-        <li><b className="ck-titulo">1</b><p><strong>Venda os 5 kits da missão.</strong> {campanha.kits.map((k) => k.nome).join(', ').replace(/, ([^,]*)$/, ' e $1')}.</p></li>
-        <li><b className="ck-titulo">2</b><p><strong>Junte {campanha.meta_equipe} kits com a sua equipe.</strong> Vale a soma dos cinco. Com {campanha.meta_equipe}, o prêmio de todos é liberado, inclusive o das vendas já feitas.</p></li>
+        <li><b className="ck-titulo">1</b><p><strong>Venda os {quantos} kits da missão.</strong> {campanha.kits.map((k) => k.nome).join(', ').replace(/, ([^,]*)$/, ' e $1')}.</p></li>
+        <li><b className="ck-titulo">2</b><p><strong>Junte {campanha.meta_equipe} kits com a sua equipe.</strong> Vale a soma dos {POR_EXTENSO[quantos] || quantos}. Com {campanha.meta_equipe}, o prêmio de todos é liberado, inclusive o das vendas já feitas.</p></li>
         <li><b className="ck-titulo">3</b><p><strong>Receba por kit vendido.</strong> Não há limite: quanto mais kits, maior o prêmio.</p></li>
       </ol>
       <div className="ck-valores">

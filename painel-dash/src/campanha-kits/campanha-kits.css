@@ -129,12 +129,12 @@
 .ck-aviso button { min-height: 44px; padding: 0 20px; border-radius: 14px; background: var(--ouro); color: #4d2a02; font-weight: 700; }
 .ck-aviso-claro { border-radius: 20px; background: #fff; color: #5b2631; }
 
-/* ---------- os 5 kits, na neve do cenário ---------- */
+/* ---------- os kits que valem prêmio (6 desde 22/12), na neve do cenário ---------- */
 .ck-secao-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .ck-secao-topo h2 { font-size: clamp(22px, 2.1vw, 30px); line-height: 1.15; color: var(--escuro); }
 .ck-secao-topo p { margin-top: 4px; font-size: 15px; color: #33595c; }
 .ck-neve { overflow: hidden; border-radius: var(--raio); padding: clamp(22px, 2.6vw, 38px) clamp(20px, 3vw, 46px) clamp(20px, 2.2vw, 32px); background: linear-gradient(#f4faff 12%, rgba(244, 250, 255, .35) 60%), var(--cenario) 50% 100% / max(100%, 1400px) auto no-repeat #cfe6fa; }
-.ck-kits { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+.ck-kits { display: grid; grid-template-columns: repeat(var(--colunas, 5), minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
 .ck-kits li { text-align: center; color: var(--escuro); }
 .ck-kits img { width: min(100%, 250px); height: auto; aspect-ratio: 530 / 400; object-fit: contain; object-position: 50% 100%; margin: 0 auto; filter: drop-shadow(0 14px 12px rgba(36, 78, 120, .28)); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
 .ck-kits li:hover img { transform: translateY(-5px); }
@@ -166,7 +166,7 @@
 .ck-faixas-valor { margin-top: 10px; }
 .ck-faixas-valor span { flex-basis: 0; border-top: 2px solid rgba(255, 197, 46, .65); padding-top: 6px; text-align: center; font-size: 13px; font-weight: 700; color: #ffd97a; }
 
-/* ---------- giro dos 41 kits: 6 por vez na tela larga ---------- */
+/* ---------- giro de todos os kits (42): 6 por vez na tela larga ---------- */
 .ck-giro { min-width: 0; padding: clamp(8px, 1vw, 16px) 4px 8px; }
 .ck-esteira { --por-tela: 6; --vao: 12px; display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--por-tela) - 1) * var(--vao)) / var(--por-tela)); gap: var(--vao); margin-top: 24px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .ck-esteira::-webkit-scrollbar { display: none; }

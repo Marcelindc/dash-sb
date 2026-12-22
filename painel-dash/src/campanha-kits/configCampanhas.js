@@ -20,8 +20,8 @@ const VISUAIS = {
     trilha: ['estrela', 'sino', 'meia', 'boneco', 'presente'].map((n) => `${NATAL}/trilha/${n}.webp`),
     presenteAberto: `${NATAL}/trilha/presente-aberto.webp`,
     icone: `${NATAL}/trilha/presente.webp`,
-    recorteKit: (codigo) => `${NATAL}/recortes/${codigo}.webp`, // os 5 da campanha, sem fundo
-    imagemKit: (codigo) => `${NATAL}/kits/${codigo}.webp`, // os 41, com a arte completa
+    recorteKit: (codigo) => `${NATAL}/recortes/${codigo}.webp`, // os da campanha (6 desde 22/12), sem fundo
+    imagemKit: (codigo) => `${NATAL}/kits/${codigo}.webp`, // todos (42), com a arte completa
     confete: ['#ffc52e', '#d99a2b', '#8f1d2c', '#1f8f4e', '#ffffff'],
   },
 };
@@ -30,6 +30,7 @@ export const visualCampanha = (slug) => VISUAIS[slug] || VISUAIS[CAMPANHA_KITS_A
 
 // Banner de Natal na Visão Geral VD, em Metas Estruturas e no Acompanhamento VD (pedido de 18/12/2026). Some
 // sozinho em `ate`: 31/12/2026 às 23:59, horário de Brasília. Os kits com o nome que está na arte do usuário.
+// O 94669 (Kit Presente Natal Duo Body Sprays) entrou na campanha em 22/12/2026.
 export const BANNER_NATAL = Object.freeze({
   ate: Date.parse('2027-01-01T00:00:00-03:00'),
   abas: Object.freeze(['Dashboard', 'Metas', 'AcompanhamentoVD']),
@@ -40,6 +41,7 @@ export const BANNER_NATAL = Object.freeze({
     { codigo: '94665', nome: 'Kit Club 6 Voyage' },
     { codigo: '94670', nome: 'Kit Impression' },
     { codigo: '94663', nome: 'Kit Niina Secrets' },
+    { codigo: '94669', nome: 'Kit Duo Body Sprays' },
   ]),
 });
 

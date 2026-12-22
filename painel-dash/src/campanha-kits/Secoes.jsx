@@ -1,4 +1,4 @@
-// As seções abaixo do quadro principal: os 5 kits que valem prêmio, o dia a dia da equipe e o giro dos 41 kits
+// As seções abaixo do quadro principal: os kits que valem prêmio (6 desde 22/12), o dia a dia da equipe e o giro de todos
 // (com os três gráficos de barras embaixo).
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
@@ -21,7 +21,7 @@ export function KitsDaMissao({ painel, visual }) {
         </div>
         {kits.todas_equipes && <Escolha rotulo="Vendas de quem" valor={escopo} aoMudar={setEscopo} opcoes={[{ id: 'equipe', nome: 'Equipe' }, { id: 'todas', nome: 'Todas' }]} />}
       </header>
-      <ul className="ck-kits">
+      <ul className="ck-kits" style={{ '--colunas': itens.length }}>
         {itens.map((k) => (
           <li key={k.codigo}>
             <img src={visual.recorteKit(k.codigo)} alt="" width="530" height="400" loading="lazy" />

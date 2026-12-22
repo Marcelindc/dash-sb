@@ -1,5 +1,5 @@
 /* Banner de Natal da Visão Geral VD, de Metas Estruturas e do Acompanhamento VD (arte do usuário, 18/12/2026):
-   vila de fundo, mascotes com os kits à esquerda e os 5 kits passando em cartões de vidro. Prefixo bn- para não
+   vila de fundo, mascotes com os kits à esquerda e os 6 kits passando em cartões de vidro. Prefixo bn- para não
    tocar no resto do DASH; as regras levam .bn-banner na frente para valer sobre o padrão das telas
    (dash-visual-standard troca a fonte e o espaçamento de tudo que está dentro dele). */
 @font-face { font-family: "CK Texto"; src: url("/campanha-natal/fontes/open-sans.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
