@@ -64,7 +64,7 @@ function NovaChave({ aoCriar, aoFechar }) {
   if (chave) {
     return (
       <div className="rsb-nova-chave">
-        <p className="rsb-dica">Chave criada. Cole nas Configurações do Robô VD e do Robô LOJA, em <b>Sempre ligado</b>. Ela <b>não aparece de novo</b>.</p>
+        <p className="rsb-dica">Chave criada. Cole nas Configurações do Robô VD, do Robô LOJA e do Robô SUPRI, em <b>Sempre ligado</b>. Ela <b>não aparece de novo</b>.</p>
         <input className="rsb-chave" readOnly value={chave} onFocus={(e) => e.target.select()} aria-label="Chave do robô" />
         {erro && <p className="rsb-erro">{erro}</p>}
         <div className="rsb-acoes">
@@ -131,7 +131,7 @@ export default function Chaves({ acesso, chaves, aoCancelar, aoAtualizar, aoSair
         <header className="rsb-cartao-topo">
           <div>
             <h2>Chave do robô</h2>
-            <p className="rsb-sub">A mesma chave serve para o Robô VD e o Robô LOJA</p>
+            <p className="rsb-sub">A mesma chave serve para os robôs VD, LOJA e SUPRI</p>
           </div>
         </header>
         <p className="rsb-agora">Com a chave, os robôs ligam sozinhos às 08:00 e enviam as bases sem ninguém entrar no DASH.</p>

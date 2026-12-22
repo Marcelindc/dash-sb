@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RELATORIOS, situacaoDoRelatorio, situacaoDoRobo, textoDoComando } from './situacao';
+import { RELATORIOS, TODAS_AS_BASES, situacaoDeTodas, situacaoDoRelatorio, situacaoDoRobo, textoDoComando } from './situacao';
 import { hora, quando } from './tempo';
 
 /** Comando ainda sem resposta do robô (e dentro dos 30 min de validade). */
@@ -102,6 +102,7 @@ export default function CartaoRobo({ r, fimDeCiclo, enviando, aoPedir }) {
     || (r.comandos || []).some((c) => c.comando === comando && (c.alvo || '') === alvo && pendente(c));
 
   const ligarPendente = esperando('ligar');
+  const todas = TODAS_AS_BASES[r.robo];
   const pararPendente = esperando('parar');
   const sub = [r.versao && `v${r.versao}`, e.ciclo && `ciclo ${e.ciclo}`, s.sinal].filter(Boolean).join(' · ');
 
@@ -167,6 +168,22 @@ export default function CartaoRobo({ r, fimDeCiclo, enviando, aoPedir }) {
                 </li>
               );
             })}
+            {todas && (() => {
+              const st = situacaoDeTodas(e);
+              const pedido = esperando('rodar', todas.alvo);
+              const pode = e.ativa && s.tipo !== 'sem_sinal' && !pedido;
+              return (
+                <li key={todas.alvo} className="rsb-todas">
+                  <div className="rsb-rel-info">
+                    <strong>{todas.nome}</strong>
+                    <span className={`rsb-rel-status ${st.classe}`}>{st.texto}</span>
+                  </div>
+                  <button type="button" className="rsb-mini" disabled={!pode} onClick={() => aoPedir(r.robo, 'rodar', todas.alvo)}>
+                    {pedido ? 'Pedido…' : 'Atualizar'}
+                  </button>
+                </li>
+              );
+            })()}
           </ul>
         </div>
       )}

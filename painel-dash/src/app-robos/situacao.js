@@ -16,9 +16,24 @@ export const RELATORIOS = {
     { alvo: 'skin', nome: 'Skin / Botik', grupo: 'skin' },
     { alvo: 'servicos', nome: 'Serviços em loja', grupo: 'servicos' },
   ],
+  // Robô SUPRI (DASH do Suprimentos), na ordem da rodada completa.
+  SUPRI: [
+    { alvo: 'draft', nome: 'DRAFT Produtos' },
+    { alvo: 'consulta', nome: 'Consulta de Estoque' },
+    { alvo: 'saldo', nome: 'Saldo de Estoque (LOJAS)' },
+    { alvo: 'giro', nome: 'Posição Retaguarda (giro)' },
+    { alvo: 'posicao', nome: 'Posição de Estoque VD/HUB' },
+    { alvo: 'vendas', nome: 'Vendas VD/HUB' },
+    { alvo: 'abc', nome: 'ABC Venda LOJA' },
+    { alvo: 'notas', nome: 'Notas Fiscais de Compra' },
+  ],
 };
 
+// Robôs com o botão "todas as bases" (uma por vez, na ordem da rodada completa).
+export const TODAS_AS_BASES = { SUPRI: { alvo: 'tudo', nome: 'Todas as bases' } };
+
 export function nomeDoAlvo(robo, alvo) {
+  if (TODAS_AS_BASES[robo]?.alvo === alvo) return 'todas as bases';
   return RELATORIOS[robo]?.find((r) => r.alvo === alvo)?.nome || alvo;
 }
 
@@ -55,6 +70,11 @@ function aSeguir(robo, e) {
     if (fila.length) linhas.push(`Na fila do SGI: ${fila.join(' → ')}`);
     const adiadas = (e.fila || []).filter((j) => j.voltaEm);
     if (adiadas.length) linhas.push(adiadas.map((j) => `${j.rotulo} volta às ${hora(j.voltaEm)}`).join(' · '));
+  } else if (robo === 'SUPRI') {
+    const fila = (e.fila || []).filter((j) => j.tipo !== e.exec?.tipo).map((j) => nomeDoAlvo(robo, j.tipo));
+    if (fila.length) linhas.push(`Na fila: ${fila.join(' → ')}`);
+    if (e.proximaEstoqueEm) linhas.push(`Estoque de hora em hora: próximo às ${hora(e.proximaEstoqueEm)}`);
+    linhas.push('Desliga às 19:00');
   } else {
     if (e.proximaRodadaEm) linhas.push(`Próxima rodada às ${hora(e.proximaRodadaEm)}`);
     const fila = (e.fila || []).map((j) => j.rotulo);
@@ -63,13 +83,31 @@ function aSeguir(robo, e) {
   return linhas;
 }
 
+/** Robô SUPRI: logins que faltam (só os das bases marcadas) e o acesso ao DASH SUPRI. */
+function avisosSupri(e) {
+  const r = e.remoto || {};
+  const lista = [];
+  const marcada = (...tipos) => tipos.some((t) => e.ativos?.[t] !== false);
+  if (e.senhas && !e.senhas.dash && !e.acessoDash?.valido) {
+    lista.push('Falta o e-mail e a senha do DASH SUPRI nas Configurações do robô: sem eles, as bases esperam alguém abrir o dash.');
+  } else if (r.loginSupriErro) {
+    lista.push(`Login no DASH SUPRI: ${r.loginSupriErro}`);
+  }
+  // Só quando nenhum aviso acima já explica por que a fila espera.
+  if (e.aguardandoAcesso && !lista.length) lista.push('A fila está esperando o acesso ao DASH SUPRI.');
+  if (e.senhas && !e.senhas.retaguarda && marcada('saldo', 'giro', 'abc', 'notas')) lista.push('Falta o usuário e a senha da Retaguarda nas Configurações do robô.');
+  if (e.senhas && !e.senhas.extranet && marcada('draft', 'consulta')) lista.push('Falta o usuário e a senha da Extranet (Abastecimento GB) nas Configurações do robô.');
+  return lista;
+}
+
 /** Avisos que pedem atenção (chave, senha, acesso ao DASH). */
 function avisos(robo, e) {
   const r = e.remoto || {};
   const lista = [];
   if (r.erroChave) lista.push(`Chave do robô: ${r.erroChave}`);
   if (r.falhaAuto) lista.push(`Não ligou sozinho: ${r.falhaAuto}`);
-  if (r.temChave && r.automatico === false) lista.push('“Ligar sozinho às 08:00” está desmarcado nas Configurações do robô.');
+  if (r.temChave && r.automatico === false) lista.push('“Ligar sozinho às 08:00” está desmarcado no robô.');
+  if (robo === 'SUPRI') return [...lista, ...avisosSupri(e)];
   if (!e.acessoDash) lista.push('O robô está sem acesso ao DASH para enviar as bases.');
   if (robo === 'VD' && e.robosAtivos?.rotas !== false && e.rotasCredenciais === false) lista.push('Falta o usuário e a senha da Rotas nas Configurações do robô.');
   if (robo === 'LOJA') {
@@ -123,7 +161,8 @@ export function situacaoDoRobo(robo, r, fimDeCiclo = '') {
     return { tipo: 'rodando', titulo: 'Terminando', sinal, agora: rodando, seguir: volta ? [volta] : [], avisos: avisos(robo, e) };
   }
   if (!horarioDeRobo(new Date(), fimDeCiclo)) {
-    return { tipo: 'descansando', titulo: 'Descansando', sinal, agora: volta || 'Fora do horário (segunda a sábado e último dia do ciclo, 08:00 às 19:00).', seguir: [], avisos: avisos(robo, e) };
+    const horario = remoto.expediente || 'segunda a sábado e último dia do ciclo, 08:00 às 19:00';
+    return { tipo: 'descansando', titulo: 'Descansando', sinal, agora: volta || `Fora do horário (${horario}).`, seguir: [], avisos: avisos(robo, e) };
   }
   if (remoto.paradoHoje) {
     return { tipo: 'parado', titulo: 'Parado', sinal, agora: `Parado hoje. ${volta || 'Toque em Ligar para voltar.'}`, seguir: [], avisos: avisos(robo, e) };
@@ -131,8 +170,22 @@ export function situacaoDoRobo(robo, r, fimDeCiclo = '') {
   return { tipo: 'parado', titulo: 'Desligado', sinal, agora: e.ultimaMensagem || 'A programação de hoje não está ligada.', seguir: volta ? [volta] : [], avisos: avisos(robo, e) };
 }
 
+/** "Todas as bases" do Robô SUPRI: o que está rodando e quantas esperam. */
+export function situacaoDeTodas(e) {
+  const fila = (e.fila || []).filter((j) => j.tipo !== e.exec?.tipo).length;
+  if (e.exec) return { texto: `Rodando ${e.exec.rotulo}${fila ? ` · mais ${fila} na fila` : ''}`, classe: 'rodando' };
+  if (fila) return { texto: `${fila} ${fila === 1 ? 'base' : 'bases'} na fila`, classe: 'esperando' };
+  return { texto: 'As bases marcadas no robô, uma por vez', classe: '' };
+}
+
 /** Como está cada relatório: { texto, classe, ocupado, desligado } */
 export function situacaoDoRelatorio(robo, e, rel) {
+  if (robo === 'SUPRI') {
+    // Base desmarcada no robô só fica fora da rodada completa: dá para atualizar sozinha.
+    const st = situacaoDoRelatorio('LOJA', { ...e, ativos: {} }, { ...rel, grupo: rel.alvo });
+    if (e.ativos?.[rel.alvo] === false && !st.ocupado) return { ...st, texto: `${st.texto} · fora da rodada das 08:00` };
+    return st;
+  }
   const desligado = robo === 'VD' ? e.robosAtivos?.[rel.alvo] === false : e.ativos?.[rel.grupo] === false;
   if (desligado) return { texto: 'Desligado nas Configurações do robô', classe: 'apagado', desligado: true };
   let agora;

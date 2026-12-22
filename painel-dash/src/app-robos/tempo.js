@@ -78,10 +78,13 @@ export function horarioDeRobo(d = new Date(), fimDeCiclo = '') {
   return diaDeRobo && p.hora >= 8 && p.hora < 19;
 }
 
-/** O rodapé do app: o horário dos robôs e o próximo último dia de ciclo (que também é dia de robô). */
+/**
+ * O rodapé do app: o horário dos robôs e o próximo último dia de ciclo (dia de robô para o VD e a LOJA; o SUPRI não
+ * segue o ciclo).
+ */
 export function textoDoHorario(fimDeCiclo, d = new Date()) {
-  const regra = 'Os robôs trabalham de segunda a sábado e no último dia de cada ciclo, das 08:00 às 19:00. Domingo, 25/12 e 01/01: descansam.';
+  const regra = 'Os robôs trabalham de segunda a sábado, das 08:00 às 19:00; o VD e a LOJA também no último dia de cada ciclo. Domingo, 25/12 e 01/01: descansam.';
   if (!fimDeCiclo) return regra;
-  if (ehHoje(fimDeCiclo, d)) return `${regra} Hoje é o último dia do ciclo: eles trabalham.`;
+  if (ehHoje(fimDeCiclo, d)) return `${regra} Hoje é o último dia do ciclo: o VD e a LOJA trabalham.`;
   return `${regra} Último dia deste ciclo: ${diaComSemana(fimDeCiclo)}.`;
 }

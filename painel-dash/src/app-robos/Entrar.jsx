@@ -25,7 +25,7 @@ export default function Entrar({ aviso, aoEntrar }) {
     <main className="rsb-entrar">
       <img src="/robos/icone-192.png" alt="" className="rsb-entrar-icone" width="64" height="64" />
       <h1>Robôs SB</h1>
-      <p className="rsb-entrar-texto">Acompanhe e comande os robôs VD e LOJA. Entre com o seu login do DASH (administrador).</p>
+      <p className="rsb-entrar-texto">Acompanhe e comande os robôs VD, LOJA e SUPRI. Entre com o seu login do DASH (administrador).</p>
       {aviso && <p className="rsb-aviso-topo">{aviso}</p>}
       <form onSubmit={enviar} className="rsb-form">
         <label>

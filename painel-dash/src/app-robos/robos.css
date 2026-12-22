@@ -244,6 +244,8 @@ main { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 .rsb-rel-status.rodando { color: var(--rsb-marca-escura); font-weight: 600; }
 .rsb-rel-status.esperando { color: var(--rsb-alerta); }
 .rsb-apagado { opacity: 0.55; }
+/* Robô SUPRI: "Todas as bases" fecha a lista, separada das bases uma a uma. */
+.rsb-relatorios li.rsb-todas { margin-top: 4px; border-top: 1px solid var(--rsb-claro); }
 .rsb-etiqueta {
   margin-left: 6px;
   padding: 1px 7px;

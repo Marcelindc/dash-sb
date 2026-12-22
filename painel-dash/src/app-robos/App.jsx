@@ -123,7 +123,7 @@ function Painel({ acesso, aoTrocarAcesso, aoSair }) {
   async function aoPedir(robo, comando, alvo = '') {
     const chave = `${robo}:${comando}:${alvo}`;
     setEnviando((s) => new Set(s).add(chave));
-    const nome = robo === 'VD' ? 'Robô VD' : 'Robô LOJA';
+    const nome = dados?.robos?.find((x) => x.robo === robo)?.nome || `Robô ${robo}`;
     const oQue = comando === 'ligar' ? 'ligar' : comando === 'parar' ? 'parar' : `atualizar ${nomeDoAlvo(robo, alvo)}`;
     try {
       const r = await pedirComando(acessoRef.current, robo, comando, alvo);
@@ -230,7 +230,7 @@ function Painel({ acesso, aoTrocarAcesso, aoSair }) {
               <ChamadaAvisos estado={avisos} ocupado={avisosOcupado} aoLigar={aoLigarAvisos} aoDispensar={aoDispensarAvisos} />
             )}
             {dados.robos.map((r) => (
-              <CartaoRobo key={r.robo} r={r} fimDeCiclo={dados.proximo_fim_ciclo || ''} enviando={enviando} aoPedir={aoPedir} />
+              <CartaoRobo key={r.robo} r={r} fimDeCiclo={r.segue_ciclo === false ? '' : dados.proximo_fim_ciclo || ''} enviando={enviando} aoPedir={aoPedir} />
             ))}
           </div>
         )}
